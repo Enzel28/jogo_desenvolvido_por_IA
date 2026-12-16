@@ -1,0 +1,3068 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GEO LOGIC 3D - Geometry Dash & Lógica de Programação</title>
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --neon-primary: #00f3ff;
+      --neon-secondary: #ff00ea;
+      --bg-dark: #070812;
+      --panel-bg: rgba(10, 14, 30, 0.88);
+      --border-glow: rgba(0, 243, 255, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: #f0f6ff;
+      font-family: 'Inter', sans-serif;
+    }
+
+    #game-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Camada de UI */
+    .ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .pointer-auto {
+      pointer-events: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Tipografia Gamer */
+    .font-gamer {
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 1.5px;
+    }
+
+    /* Títulos Neon */
+    .title-glow {
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      font-weight: 900;
+      text-align: center;
+      background: linear-gradient(90deg, #00f3ff, #ffffff, #ff00ea);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(0, 243, 255, 0.55));
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle-glow {
+      font-size: clamp(0.9rem, 2vw, 1.15rem);
+      color: #b8d8ff;
+      text-align: center;
+      margin-bottom: 2rem;
+      max-width: 600px;
+      padding: 0 1rem;
+    }
+
+    /* Botões Estilizados */
+    .btn {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.9rem 1.8rem;
+      border-radius: 12px;
+      border: 2px solid var(--neon-primary);
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(0, 102, 255, 0.25));
+      color: #ffffff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 18px rgba(0, 243, 255, 0.25), inset 0 0 10px rgba(0, 243, 255, 0.15);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      text-transform: uppercase;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 28px rgba(0, 243, 255, 0.6), inset 0 0 14px rgba(0, 243, 255, 0.35);
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.35), rgba(0, 102, 255, 0.45));
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-secondary {
+      border-color: var(--neon-secondary);
+      background: linear-gradient(135deg, rgba(255, 0, 234, 0.18), rgba(130, 0, 255, 0.25));
+      box-shadow: 0 0 18px rgba(255, 0, 234, 0.25);
+    }
+
+    .btn-secondary:hover {
+      box-shadow: 0 0 28px rgba(255, 0, 234, 0.6);
+      background: linear-gradient(135deg, rgba(255, 0, 234, 0.35), rgba(130, 0, 255, 0.45));
+    }
+
+    .btn-success {
+      border-color: #00ff88;
+      background: linear-gradient(135deg, rgba(0, 255, 136, 0.22), rgba(0, 180, 100, 0.32));
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.3);
+    }
+
+    .btn-success:hover {
+      box-shadow: 0 0 28px rgba(0, 255, 136, 0.65);
+    }
+
+    .btn-small {
+      padding: 0.5rem 0.9rem;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+
+    /* Painéis Vidro Neon */
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(0, 243, 255, 0.12);
+      border-radius: 20px;
+      padding: 1.8rem;
+      max-width: 92vw;
+    }
+
+    /* Tela Inicial */
+    #screen-menu {
+      gap: 0.5rem;
+      padding: 1.5rem;
+    }
+
+    .menu-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .controls-hint {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      justify-content: center;
+      font-size: 0.85rem;
+      color: #a9c4e8;
+      background: rgba(8, 12, 26, 0.72);
+      padding: 0.8rem 1.3rem;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 243, 255, 0.2);
+    }
+
+    .key-badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(0, 243, 255, 0.18);
+      border: 1px solid rgba(0, 243, 255, 0.45);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    /* HUD Durante o Jogo */
+    #hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 0.85rem 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      z-index: 15;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(5, 7, 16, 0.82), rgba(5, 7, 16, 0));
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      pointer-events: auto;
+    }
+
+    .hud-center {
+      flex: 1;
+      min-width: 200px;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .hud-level-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.7);
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00f3ff, #ff00ea);
+      box-shadow: 0 0 12px #00f3ff;
+      transition: width 0.08s linear;
+    }
+
+    .hud-badge {
+      background: rgba(12, 18, 36, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #e4f0ff;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .volume-control {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(12, 18, 36, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.35rem 0.65rem;
+      border-radius: 10px;
+    }
+
+    .volume-control input[type="range"] {
+      width: 68px;
+      accent-color: #00f3ff;
+      cursor: pointer;
+    }
+
+    /* Seleção de Fases */
+    #screen-levels .glass-panel {
+      width: 860px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .levels-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 0.8rem;
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 0.8rem;
+      overflow-y: auto;
+      padding: 0.3rem;
+      max-height: 58vh;
+    }
+
+    .level-card {
+      position: relative;
+      background: rgba(18, 25, 48, 0.75);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 0.9rem 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      text-align: left;
+    }
+
+    .level-card:hover:not(.locked) {
+      transform: translateY(-3px);
+      border-color: var(--card-color, #00f3ff);
+      box-shadow: 0 0 18px rgba(0, 243, 255, 0.3);
+    }
+
+    .level-card.locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.7);
+    }
+
+    .level-card.completed {
+      border-color: #00ff88;
+      background: rgba(0, 60, 40, 0.4);
+    }
+
+    .level-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--card-color, #00f3ff);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .level-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #f0f6ff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .level-status {
+      font-size: 0.72rem;
+      color: #9cb4d6;
+    }
+
+    /* Modal do Quiz */
+    #screen-quiz .glass-panel {
+      width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 2px solid rgba(0, 243, 255, 0.45);
+    }
+
+    .quiz-tag {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(0, 243, 255, 0.18);
+      border: 1px solid rgba(0, 243, 255, 0.5);
+      color: #00f3ff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .quiz-question {
+      font-size: clamp(1.05rem, 2.2vw, 1.28rem);
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 1.2rem;
+      color: #ffffff;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      padding: 0.9rem 1.1rem;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: #eef6ff;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      background: rgba(0, 243, 255, 0.14);
+      border-color: #00f3ff;
+      transform: translateX(4px);
+    }
+
+    .quiz-option.correct {
+      background: rgba(0, 255, 136, 0.2);
+      border-color: #00ff88;
+      color: #ffffff;
+    }
+
+    .quiz-option.wrong {
+      background: rgba(255, 55, 95, 0.22);
+      border-color: #ff375f;
+      color: #ffd6de;
+    }
+
+    .opt-letter {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      min-width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+    }
+
+    .quiz-feedback {
+      padding: 1rem 1.1rem;
+      border-radius: 12px;
+      margin-bottom: 1.1rem;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .quiz-feedback.success {
+      background: rgba(0, 255, 136, 0.14);
+      border: 1px solid #00ff88;
+      color: #c8ffdf;
+    }
+
+    .quiz-feedback.error {
+      background: rgba(255, 55, 95, 0.16);
+      border: 1px solid #ff375f;
+      color: #ffd0da;
+    }
+
+    /* Banner rápido de tentativa / aviso na tela */
+    #attempt-toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.4rem, 4vw, 2.3rem);
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 0 20px rgba(0, 243, 255, 0.9);
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #attempt-toast.show {
+      opacity: 1;
+    }
+
+    /* Modal Pausa e Vitória */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.9rem;
+      margin: 1.3rem 0;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #00f3ff;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: #b4cbe8;
+      margin-top: 0.25rem;
+    }
+
+    /* Crachá de Perfil / Nível & XP */
+    .profile-card {
+      background: rgba(12, 18, 38, 0.82);
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      border-radius: 14px;
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      text-align: left;
+      box-shadow: inset 0 0 16px rgba(0, 243, 255, 0.08);
+    }
+
+    .level-badge-circle {
+      min-width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #00f3ff, #ff00ea);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #050712;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      box-shadow: 0 0 18px rgba(0, 243, 255, 0.45);
+    }
+
+    .level-badge-circle small {
+      font-size: 0.58rem;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    .level-badge-circle span {
+      font-size: 1.35rem;
+      line-height: 1.1;
+    }
+
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .profile-rank {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #00f3ff;
+    }
+
+    .profile-xp-text {
+      font-size: 0.78rem;
+      color: #c8defa;
+      font-weight: 600;
+    }
+
+    .xp-bar-track {
+      width: 100%;
+      height: 9px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00ff88, #00f3ff, #ff00ea);
+      box-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Notificações Toast (Conquistas & XP) */
+    #toast-container {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      pointer-events: none;
+      max-width: 340px;
+    }
+
+    .toast-item {
+      background: rgba(10, 16, 36, 0.95);
+      border: 1.5px solid #00ff88;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(0, 255, 136, 0.3);
+      border-radius: 14px;
+      padding: 0.8rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      animation: toastSlideIn 0.35s ease forwards;
+    }
+
+    .toast-item.xp-toast {
+      border-color: #00f3ff;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 243, 255, 0.35);
+    }
+
+    .toast-item.hide {
+      animation: toastSlideOut 0.35s ease forwards;
+    }
+
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateX(40px) scale(0.95); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes toastSlideOut {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to   { opacity: 0; transform: translateX(40px) scale(0.95); }
+    }
+
+    .toast-icon {
+      font-size: 1.7rem;
+      line-height: 1;
+    }
+
+    .toast-body {
+      flex: 1;
+    }
+
+    .toast-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.68rem;
+      color: #00ff88;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .toast-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .toast-xp {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #00f3ff;
+    }
+
+    /* Banner Comemorativo de Level Up */
+    #levelup-banner {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      z-index: 60;
+      background: linear-gradient(135deg, rgba(10, 18, 42, 0.96), rgba(35, 10, 58, 0.96));
+      border: 2px solid #00ff88;
+      box-shadow: 0 0 50px rgba(0, 255, 136, 0.5), 0 0 90px rgba(0, 243, 255, 0.35);
+      border-radius: 22px;
+      padding: 1.6rem 2.4rem;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #levelup-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Modal de Conquistas */
+    #screen-achievements .glass-panel {
+      width: 900px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .achievements-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 0.8rem;
+      overflow-y: auto;
+      padding: 0.3rem;
+      max-height: 52vh;
+    }
+
+    .ach-card {
+      background: rgba(16, 22, 44, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      opacity: 0.62;
+      transition: all 0.2s ease;
+    }
+
+    .ach-card.unlocked {
+      opacity: 1;
+      border-color: #00ff88;
+      background: rgba(0, 55, 42, 0.35);
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.16);
+    }
+
+    .ach-top {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .ach-icon {
+      font-size: 1.7rem;
+      min-width: 34px;
+      text-align: center;
+    }
+
+    .ach-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .ach-xp-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(0, 243, 255, 0.18);
+      color: #00f3ff;
+      margin-top: 0.15rem;
+    }
+
+    .ach-desc {
+      font-size: 0.79rem;
+      color: #bdd3f0;
+      line-height: 1.35;
+    }
+
+    .ach-prog-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.2rem;
+    }
+
+    .ach-prog-bar {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ach-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00f3ff, #00ff88);
+    }
+
+    .ach-prog-text {
+      font-size: 0.7rem;
+      color: #9cb8dc;
+      font-weight: 600;
+    }
+
+    .btn-danger {
+      border-color: #ff375f;
+      background: linear-gradient(135deg, rgba(255, 55, 95, 0.2), rgba(180, 0, 50, 0.28));
+      box-shadow: 0 0 16px rgba(255, 55, 95, 0.25);
+    }
+
+    .btn-danger:hover {
+      box-shadow: 0 0 26px rgba(255, 55, 95, 0.6);
+      background: linear-gradient(135deg, rgba(255, 55, 95, 0.35), rgba(180, 0, 50, 0.45));
+    }
+
+    .quiz-hint-box {
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      background: rgba(255, 215, 0, 0.12);
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      color: #ffe899;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      #hud {
+        padding: 0.6rem 0.7rem;
+      }
+      .volume-control input[type="range"] {
+        width: 48px;
+      }
+      .glass-panel {
+        padding: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Canvas 3D Three.js -->
+  <div id="game-container"></div>
+
+  <!-- Aviso central de Tentativa -->
+  <div id="attempt-toast">TENTATIVA 1</div>
+
+  <!-- Container de Toasts (Conquistas / XP) -->
+  <div id="toast-container"></div>
+
+  <!-- Banner Comemorativo de Level Up -->
+  <div id="levelup-banner">
+    <div class="font-gamer" style="font-size:0.85rem; color:#00ff88; letter-spacing:2px;">⚡ EVOLUÇÃO DE PERFIL ⚡</div>
+    <div class="font-gamer title-glow" style="font-size:2rem; margin:0.2rem 0;">SUBIU DE NÍVEL!</div>
+    <div id="levelup-detail" class="font-gamer" style="font-size:1.05rem; color:#ffffff;">Nível 2 • Aprendiz de Bits</div>
+  </div>
+
+  <!-- HUD do Jogo -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <button id="btn-pause" class="btn btn-small" title="Pausar / Menu">⏸ Menu</button>
+      <div class="hud-badge">
+        <span>🔁 Tentativas:</span>
+        <strong id="hud-attempts">1</strong>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="hud-level-title">
+        <span id="hud-level-name">Fase 1/20 - Despertar Neon</span>
+        <span id="hud-percent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="hud-progress-fill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="volume-control">
+        <button id="btn-mute" class="btn btn-small" style="padding:0.35rem 0.55rem; border-width:1px;" title="Ligar/Desligar Som">🔊</button>
+        <input id="volume-slider" type="range" min="0" max="100" value="65" title="Volume" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela Inicial -->
+  <div id="screen-menu" class="ui-layer">
+    <div class="glass-panel pointer-auto" style="text-align:center; max-width: 720px; width: 92vw;">
+      <div class="font-gamer title-glow">GEO LOGIC 3D</div>
+      <p class="subtitle-glow" style="margin-bottom:1.1rem;">
+        Salte no ritmo neon por <strong>20 fases 3D</strong> e desbloqueie cada etapa vencendo desafios de <strong>Lógica de Programação e Algoritmos</strong>!
+      </p>
+
+      <!-- Crachá de Perfil / Nível & XP no Menu -->
+      <div class="profile-card">
+        <div class="level-badge-circle">
+          <small>NV</small>
+          <span id="menu-level">1</span>
+        </div>
+        <div class="profile-info">
+          <div class="profile-title-row">
+            <span id="menu-rank" class="profile-rank">Aprendiz de Bits</span>
+            <span id="menu-xp-text" class="profile-xp-text">0 / 100 XP</span>
+          </div>
+          <div class="xp-bar-track">
+            <div id="menu-xp-fill" class="xp-bar-fill"></div>
+          </div>
+        </div>
+        <div class="volume-control" style="flex-shrink:0;">
+          <button id="btn-menu-mute" class="btn btn-small" style="padding:0.35rem 0.55rem; border-width:1px;" title="Ligar/Desligar Som">🔊</button>
+          <input id="menu-volume-slider" type="range" min="0" max="100" value="65" title="Volume" />
+        </div>
+      </div>
+
+      <div class="menu-actions" style="margin-bottom:1rem;">
+        <button id="btn-play" class="btn">▶ Jogar</button>
+        <button id="btn-select-levels" class="btn btn-secondary">🗺️ Selecionar Fase (20)</button>
+        <button id="btn-open-achievements" class="btn btn-success">🏆 Conquistas (<span id="menu-ach-count">0/13</span>)</button>
+      </div>
+
+      <div style="margin-bottom:1.1rem;">
+        <button id="btn-menu-reset-stages" class="btn btn-small btn-danger">🔁 Recomeçar Todas as Fases</button>
+      </div>
+
+      <div class="controls-hint">
+        <span>Pular: <span class="key-badge">ESPAÇO</span> <span class="key-badge">W</span> <span class="key-badge">↑</span> <span class="key-badge">CLIQUE / TOQUE</span></span>
+        <span>• Pausar: <span class="key-badge">P</span> / <span class="key-badge">ESC</span></span>
+        <span>• Toque nos 🟡 Orbes no ar</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela Seleção de Fases -->
+  <div id="screen-levels" class="ui-layer hidden">
+    <div class="glass-panel pointer-auto">
+      <div class="levels-header">
+        <div>
+          <h2 class="font-gamer" style="font-size:1.35rem; color:#00f3ff;">SELECIONAR FASE (20 FASES)</h2>
+          <p style="font-size:0.82rem; color:#a5c0e0;">Conclua cada fase e acerte o desafio de lógica para avançar.</p>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button id="btn-levels-achievements" class="btn btn-small btn-success">🏆 Conquistas</button>
+          <button id="btn-unlock-all" class="btn btn-small btn-secondary">🔓 Modo Livre</button>
+          <button id="btn-levels-reset-stages" class="btn btn-small btn-danger">🔁 Recomeçar Fases</button>
+          <button id="btn-levels-back" class="btn btn-small">← Voltar</button>
+        </div>
+      </div>
+
+      <!-- Barra de Nível e XP na Seleção de Fases -->
+      <div class="profile-card" style="margin-bottom:0.2rem; padding:0.65rem 1rem;">
+        <div class="level-badge-circle" style="min-width:44px; height:44px;">
+          <small>NV</small>
+          <span id="levels-level" style="font-size:1.1rem;">1</span>
+        </div>
+        <div class="profile-info">
+          <div class="profile-title-row">
+            <span id="levels-rank" class="profile-rank">Aprendiz de Bits</span>
+            <span id="levels-xp-text" class="profile-xp-text">0 / 100 XP</span>
+          </div>
+          <div class="xp-bar-track">
+            <div id="levels-xp-fill" class="xp-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="levels-grid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Tela de Conquistas & Estatísticas -->
+  <div id="screen-achievements" class="ui-layer hidden">
+    <div class="glass-panel pointer-auto">
+      <div class="levels-header">
+        <div>
+          <h2 class="font-gamer" style="font-size:1.35rem; color:#00ff88;">🏆 CONQUISTAS & PERFIL (<span id="ach-header-count">0/13</span>)</h2>
+          <p style="font-size:0.82rem; color:#a5c0e0;">Seu Nível, XP, Conquistas e Estatísticas são permanentes mesmo ao recomeçar as fases.</p>
+        </div>
+        <button id="btn-ach-back" class="btn btn-small">← Voltar</button>
+      </div>
+
+      <!-- Estatísticas Gerais do Jogador -->
+      <div class="stats-grid" style="margin:0.2rem 0; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));">
+        <div class="stat-box" style="padding:0.65rem;">
+          <div id="ach-stat-xp" class="stat-value" style="font-size:1.25rem;">0</div>
+          <div class="stat-label">XP Total</div>
+        </div>
+        <div class="stat-box" style="padding:0.65rem;">
+          <div id="ach-stat-jumps" class="stat-value" style="font-size:1.25rem; color:#00ff88;">0</div>
+          <div class="stat-label">Pulos Totais</div>
+        </div>
+        <div class="stat-box" style="padding:0.65rem;">
+          <div id="ach-stat-deaths" class="stat-value" style="font-size:1.25rem; color:#ff375f;">0</div>
+          <div class="stat-label">Colisões</div>
+        </div>
+        <div class="stat-box" style="padding:0.65rem;">
+          <div id="ach-stat-quizzes" class="stat-value" style="font-size:1.25rem; color:#ff00ea;">0</div>
+          <div class="stat-label">Quizzes de 1ª</div>
+        </div>
+        <div class="stat-box" style="padding:0.65rem;">
+          <div id="ach-stat-cycles" class="stat-value" style="font-size:1.25rem; color:#ffdd00;">0</div>
+          <div class="stat-label">Ciclos Reiniciados</div>
+        </div>
+      </div>
+
+      <div id="achievements-grid" class="achievements-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação: Recomeçar Todas as Fases -->
+  <div id="screen-confirm-reset" class="ui-layer hidden">
+    <div class="glass-panel pointer-auto" style="text-align:center; width: 480px; border-color: rgba(255, 55, 95, 0.55);">
+      <h2 class="font-gamer" style="font-size:1.35rem; color:#ff375f; margin-bottom:0.8rem;">🔁 RECOMEÇAR TODAS AS FASES?</h2>
+      <p style="color:#d6e6ff; font-size:0.95rem; line-height:1.5; margin-bottom:1.4rem;">
+        Todas as 20 fases voltarão ao início (<strong>Fase 1</strong>), mas seu <strong>Nível de Jogador</strong>, <strong>XP</strong>, <strong>Conquistas</strong> e <strong>Estatísticas</strong> serão preservados!
+      </p>
+      <div style="display:flex; gap:0.8rem; justify-content:center; flex-wrap:wrap;">
+        <button id="btn-cancel-reset" class="btn btn-small">Cancelar</button>
+        <button id="btn-confirm-reset" class="btn btn-small btn-danger">Confirmar Reinício</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Pausa -->
+  <div id="screen-pause" class="ui-layer hidden">
+    <div class="glass-panel pointer-auto" style="text-align:center; width: 380px;">
+      <h2 class="font-gamer" style="font-size:1.6rem; color:#00f3ff; margin-bottom:1.2rem;">JOGO PAUSADO</h2>
+      <div style="display:flex; flex-direction:column; gap:0.8rem;">
+        <button id="btn-resume" class="btn btn-success">▶ Continuar</button>
+        <button id="btn-restart" class="btn">🔄 Reiniciar Fase</button>
+        <button id="btn-pause-levels" class="btn btn-secondary">🗺️ Selecionar Fase</button>
+        <button id="btn-pause-menu" class="btn btn-small" style="border-color:rgba(255,255,255,0.3);">🏠 Tela Inicial</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal do Quiz de Lógica -->
+  <div id="screen-quiz" class="ui-layer hidden">
+    <div class="glass-panel pointer-auto">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <span id="quiz-badge" class="quiz-tag">Fase 1 Concluída • Desafio de Lógica</span>
+        <span id="quiz-topic" style="font-size:0.82rem; color:#ff80f3; font-weight:600;"></span>
+      </div>
+      <h3 id="quiz-question" class="quiz-question">Carregando questão...</h3>
+      <div id="quiz-hint-box" class="quiz-hint-box hidden"></div>
+      <div id="quiz-options" class="quiz-options"></div>
+      <div id="quiz-feedback" class="quiz-feedback hidden"></div>
+
+      <!-- Resumo de XP e Nível ao concluir o quiz -->
+      <div id="quiz-xp-summary" class="profile-card hidden" style="margin-bottom:1rem; padding:0.7rem 1rem;">
+        <div class="level-badge-circle" style="min-width:46px; height:46px;">
+          <small>NV</small>
+          <span id="quiz-level" style="font-size:1.15rem;">1</span>
+        </div>
+        <div class="profile-info">
+          <div class="profile-title-row">
+            <span id="quiz-rank" class="profile-rank">Aprendiz de Bits</span>
+            <span id="quiz-xp-text" class="profile-xp-text">0 / 100 XP</span>
+          </div>
+          <div class="xp-bar-track">
+            <div id="quiz-xp-fill" class="xp-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap;">
+        <button id="btn-quiz-hint" class="btn btn-small" style="border-color:#ffdd00; color:#ffdd00;">💡 Ver Dica</button>
+        <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+          <button id="btn-quiz-retry" class="btn btn-secondary hidden">🔄 Tentar Novamente</button>
+          <button id="btn-quiz-next" class="btn btn-success hidden">Próxima Fase →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela de Vitória Final -->
+  <div id="screen-victory" class="ui-layer hidden">
+    <div class="glass-panel pointer-auto" style="text-align:center; width: 580px;">
+      <div class="font-gamer title-glow" style="font-size:2.4rem;">🏆 VOCÊ ZEROU O JOGO!</div>
+      <p style="color:#c9e2ff; margin-top:0.5rem; line-height:1.5;">
+        Parabéns! Você superou todas as <strong>20 fases 3D</strong> e dominou os <strong>20 desafios de Lógica de Programação e Algoritmos</strong>!
+      </p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-value">20/20</div>
+          <div class="stat-label">Fases Concluídas</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-first-try" class="stat-value" style="color:#00ff88;">0/20</div>
+          <div class="stat-label">Acertos de 1ª no Quiz</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-total-attempts" class="stat-value" style="color:#ff00ea;">0</div>
+          <div class="stat-label">Total de Tentativas</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin-top:1.2rem;">
+        <button id="btn-play-again" class="btn btn-success">▶ Jogar Novamente</button>
+        <button id="btn-victory-levels" class="btn btn-secondary">🗺️ Selecionar Fase</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. DADOS DAS 20 FASES E 20 PERGUNTAS DE LÓGICA DE PROGRAMAÇÃO
+       ========================================================================= */
+
+    const LEVELS_META = [
+      { id: 1,  name: "Hello World",             primary: 0x00f3ff, secondary: 0x0066ff, bg: 0x04091a, speed: 10.6, bpm: 124, themeIdx: 0 },
+      { id: 2,  name: "Variáveis Neon",          primary: 0xff00ea, secondary: 0x7700ff, bg: 0x12041c, speed: 10.9, bpm: 126, themeIdx: 1 },
+      { id: 3,  name: "Loop Infinito",           primary: 0x00ff77, secondary: 0x00aa44, bg: 0x03140b, speed: 11.2, bpm: 128, themeIdx: 2 },
+      { id: 4,  name: "Horizonte Booleano",      primary: 0xff8800, secondary: 0xff3300, bg: 0x1a0902, speed: 11.5, bpm: 128, themeIdx: 3 },
+      { id: 5,  name: "Desvio Condicional",      primary: 0xaa44ff, secondary: 0xff00aa, bg: 0x0f0520, speed: 11.8, bpm: 130, themeIdx: 4 },
+      { id: 6,  name: "Vetor Escarlate",         primary: 0xff2244, secondary: 0xff8800, bg: 0x1a0308, speed: 12.1, bpm: 132, themeIdx: 0 },
+      { id: 7,  name: "Matriz Elétrica",         primary: 0xffdd00, secondary: 0xff6600, bg: 0x171203, speed: 12.4, bpm: 134, themeIdx: 1 },
+      { id: 8,  name: "Função Quântica",         primary: 0x66ffff, secondary: 0x0099ff, bg: 0x03121a, speed: 12.6, bpm: 136, themeIdx: 2 },
+      { id: 9,  name: "Escopo Esmeralda",        primary: 0x00ffaa, secondary: 0x00ccff, bg: 0x031712, speed: 12.9, bpm: 136, themeIdx: 3 },
+      { id: 10, name: "Módulo Violeta",          primary: 0xcc33ff, secondary: 0x3366ff, bg: 0x110421, speed: 13.1, bpm: 138, themeIdx: 4 },
+      { id: 11, name: "Núcleo Recursivo",        primary: 0xff5500, secondary: 0xffcc00, bg: 0x1c0802, speed: 13.4, bpm: 140, themeIdx: 0 },
+      { id: 12, name: "Busca Binária",           primary: 0x2288ff, secondary: 0x00ffff, bg: 0x040b21, speed: 13.6, bpm: 140, themeIdx: 1 },
+      { id: 13, name: "Big-O Sintético",         primary: 0xaaff00, secondary: 0x00ff66, bg: 0x0d1703, speed: 13.9, bpm: 142, themeIdx: 2 },
+      { id: 14, name: "QuickSort Sônico",        primary: 0xff2299, secondary: 0xff88cc, bg: 0x1c0311, speed: 14.1, bpm: 144, themeIdx: 3 },
+      { id: 15, name: "Pilha Cobalto",           primary: 0x4466ff, secondary: 0xaa00ff, bg: 0x050821, speed: 14.3, bpm: 144, themeIdx: 4 },
+      { id: 16, name: "Fila Binária",            primary: 0xff3311, secondary: 0xffaa00, bg: 0x1c0502, speed: 14.6, bpm: 146, themeIdx: 0 },
+      { id: 17, name: "Hash Turquesa",           primary: 0x00ffcc, secondary: 0x0088ff, bg: 0x021717, speed: 14.8, bpm: 148, themeIdx: 1 },
+      { id: 18, name: "Curto-Circuito",          primary: 0xdd55ff, secondary: 0xff0077, bg: 0x15041f, speed: 15.0, bpm: 148, themeIdx: 2 },
+      { id: 19, name: "Grafo Supernova",         primary: 0xffcc22, secondary: 0xff2266, bg: 0x1a0e03, speed: 15.3, bpm: 150, themeIdx: 3 },
+      { id: 20, name: "Singularidade Algorítmica", primary: 0xffffff, secondary: 0x00f3ff, bg: 0x070718, speed: 15.6, bpm: 152, themeIdx: 4 }
+    ];
+
+    /* =========================================================================
+       1.5. DEFINIÇÃO DAS 13 CONQUISTAS E PATENTES DE NÍVEL
+       ========================================================================= */
+    const ACHIEVEMENTS_DEF = [
+      { id: 'first_compile',  icon: '🚀', title: 'Primeiro Compilado',    desc: 'Conclua a Fase 1.', xp: 50,  max: 1 },
+      { id: 'logic_mind',     icon: '🧠', title: 'Mente Lógica',          desc: 'Acerte uma questão do quiz de primeira.', xp: 50,  max: 1 },
+      { id: 'bug_free',       icon: '💎', title: 'Código Sem Bugs',       desc: 'Conclua qualquer fase sem morrer (1ª tentativa).', xp: 100, max: 1 },
+      { id: 'loop_jumper',    icon: '🦘', title: 'Saltador em Loop',      desc: 'Realize 50 pulos acumulados.', xp: 60,  max: 50 },
+      { id: 'neon_marathon',  icon: '⚡', title: 'Maratonista Neon',      desc: 'Realize 200 pulos acumulados.', xp: 100, max: 200 },
+      { id: 'debug_persist',  icon: '🛠️', title: 'Depuração Persistente', desc: 'Colida 20 vezes sem desistir.', xp: 75,  max: 20 },
+      { id: 'gravity_master', icon: '🟡', title: 'Domínio Gravitacional', desc: 'Ative 10 Jump Orbs ou Jump Pads.', xp: 80,  max: 10 },
+      { id: 'perfect_streak', icon: '🔥', title: 'Sequência Perfeita',    desc: 'Acerte 5 questões de lógica seguidas de primeira.', xp: 150, max: 5 },
+      { id: 'halfway',        icon: '🏁', title: 'Metade do Caminho',     desc: 'Conclua a Fase 10.', xp: 150, max: 1 },
+      { id: 'high_speed',     icon: '🏎️', title: 'Alta Velocidade',       desc: 'Conclua qualquer fase da 15 em diante.', xp: 150, max: 1 },
+      { id: 'const_evo',      icon: '⭐', title: 'Evolução Constante',    desc: 'Alcance o Nível de Jogador 5.', xp: 120, max: 5 },
+      { id: 'new_cycle',      icon: '♻️', title: 'Novo Ciclo (Prestígio)',desc: 'Recomece todas as fases mantendo Nível e XP.', xp: 100, max: 1 },
+      { id: 'algo_master',    icon: '👑', title: 'Mestre dos Algoritmos', desc: 'Conclua todas as 20 fases.', xp: 300, max: 20 }
+    ];
+
+    function getRankForLevel(level) {
+      if (level >= 15) return 'Lenda de Turing';
+      if (level >= 12) return 'Arquiteto de Grafos';
+      if (level >= 8)  return 'Mestre dos Algoritmos';
+      if (level >= 5)  return 'Arquiteto de Loops';
+      if (level >= 3)  return 'Codificador Júnior';
+      return 'Aprendiz de Bits';
+    }
+
+    function getXpForNextLevel(level) {
+      return 100 + (level - 1) * 75;
+    }
+
+    const QUIZ_QUESTIONS = [
+      {
+        topic: "1. Variáveis e Tipos de Dados",
+        question: "Qual tipo de dado é mais adequado para armazenar o valor verdadeiro ou falso (por exemplo, se um jogador está vivo)?",
+        options: ["String (Texto)", "Boolean (Booleano)", "Float (Ponto Flutuante)", "Char (Caractere)"],
+        answer: 1,
+        explanation: "O tipo Boolean (booleano) armazena exatamente dois estados lógicos: verdadeiro (true) ou falso (false).",
+        hint: "Pense no tipo de dado criado especialmente para lógica binária (true/false)."
+      },
+      {
+        topic: "2. Operadores Lógicos (E / OU / NÃO)",
+        question: "Se A = verdadeiro e B = falso, qual é o resultado da expressão lógica: (A E B) OU (NÃO B)?",
+        options: ["Verdadeiro", "Falso", "Nulo", "Erro de compilação"],
+        answer: 0,
+        explanation: "(A E B) resulta em Falso, mas (NÃO B) resulta em Verdadeiro. Como Falso OU Verdadeiro é Verdadeiro, o resultado final é Verdadeiro.",
+        hint: "Resolva primeiro os parênteses: (Verdadeiro E Falso) e (NÃO Falso), depois aplique o OU."
+      },
+      {
+        topic: "3. Estruturas Condicionais (if / else)",
+        question: "Em uma estrutura 'if / else if / else', quando o bloco 'else' final é executado?",
+        options: [
+          "Sempre, independente das condições anteriores",
+          "Apenas quando todas as condições anteriores forem falsas",
+          "Quando a primeira condição for verdadeira",
+          "Apenas dentro de laços de repetição"
+        ],
+        answer: 1,
+        explanation: "O bloco 'else' atua como caminho padrão (fallback), sendo executado somente se todas as condições 'if' e 'else if' falharem.",
+        hint: "O 'else' significa 'senão', ou seja, o último recurso caso nada acima tenha sido atendido."
+      },
+      {
+        topic: "4. Laços de Repetição (for / while)",
+        question: "Quantas vezes o laço 'for (let i = 0; i < 5; i++)' executará seu bloco de código?",
+        options: ["4 vezes", "5 vezes", "6 vezes", "Infinitas vezes"],
+        answer: 1,
+        explanation: "A variável 'i' assume os valores 0, 1, 2, 3 e 4 (totalizando 5 execuções). Quando chega a 5, a condição i < 5 torna-se falsa.",
+        hint: "Conte os números inteiros começando em 0 até o último número menor que 5."
+      },
+      {
+        topic: "5. Diferença entre while e do-while",
+        question: "Qual é a principal diferença entre os laços 'while' e 'do-while'?",
+        options: [
+          "O 'do-while' é mais rápido que o 'while'",
+          "O 'while' só funciona com números inteiros",
+          "O 'do-while' garante que o bloco execute pelo menos uma vez antes de testar a condição",
+          "Não existe diferença prática entre eles"
+        ],
+        answer: 2,
+        explanation: "No 'do-while', a condição é verificada apenas no final da iteração, garantindo ao menos 1 execução mesmo que a condição já comece falsa.",
+        hint: "Observe a ordem das palavras: 'do' (faça) vem antes do 'while' (enquanto)."
+      },
+      {
+        topic: "6. Vetores (Arrays) e Indexação",
+        question: "Dado o vetor lista = [10, 20, 30, 40], qual é o valor retornado por lista[2] na maioria das linguagens de programação?",
+        options: ["10", "20", "30", "40"],
+        answer: 2,
+        explanation: "Como arrays começam no índice 0: lista[0] = 10, lista[1] = 20 e lista[2] = 30.",
+        hint: "Lembre-se de começar a contagem das posições a partir do índice 0."
+      },
+      {
+        topic: "7. Matrizes (Arrays Bidimensionais)",
+        question: "Em uma matriz M de 3 linhas e 4 colunas, qual expressão acessa o elemento da segunda linha e terceira coluna (com índices iniciando em 0)?",
+        options: ["M[2][3]", "M[1][2]", "M[3][2]", "M[0][1]"],
+        answer: 1,
+        explanation: "Como os índices começam em 0, a segunda linha tem índice 1 e a terceira coluna tem índice 2: M[1][2].",
+        hint: "Subtraia 1 tanto do número da linha quanto do número da coluna."
+      },
+      {
+        topic: "8. Funções, Parâmetros e Retorno",
+        question: "Para que serve a instrução 'return' dentro de uma função?",
+        options: [
+          "Reiniciar o programa inteiro",
+          "Encerrar a execução da função e devolver um valor para quem a chamou",
+          "Declarar uma variável global",
+          "Imprimir um texto diretamente na tela"
+        ],
+        answer: 1,
+        explanation: "A instrução 'return' finaliza a função imediatamente e envia o resultado calculado de volta ao ponto de chamada.",
+        hint: "Pense no significado literal de 'retornar' um resultado."
+      },
+      {
+        topic: "9. Escopo de Variáveis (Local vs Global)",
+        question: "O que caracteriza uma variável de escopo local declarada dentro de uma função?",
+        options: [
+          "Ela pode ser acessada de qualquer arquivo do projeto",
+          "Ela existe e só pode ser acessada dentro daquela função",
+          "Ela nunca pode ter seu valor alterado",
+          "Ela fica salva permanentemente no disco rígido"
+        ],
+        answer: 1,
+        explanation: "Variáveis locais vivem apenas dentro do bloco ou função onde foram declaradas, evitando conflitos com o restante do código.",
+        hint: "O termo 'local' indica que o alcance dela é restrito ao local onde nasceu."
+      },
+      {
+        topic: "10. Operador Módulo (%) e Paridade",
+        question: "Qual expressão verifica corretamente se um número inteiro 'n' é PAR usando o operador módulo (%)?",
+        options: ["n % 2 == 1", "n / 2 == 0", "n % 2 == 0", "n % 0 == 2"],
+        answer: 2,
+        explanation: "O operador '%' retorna o resto da divisão inteira. Todo número par dividido por 2 deixa resto 0.",
+        hint: "O operador módulo calcula o resto da divisão. Qual é o resto de um número par dividido por 2?"
+      },
+      {
+        topic: "11. Recursividade e Caso Base",
+        question: "O que acontece se uma função recursiva NÃO possuir um 'caso base' (condição de parada)?",
+        options: [
+          "Ela retorna 0 automaticamente",
+          "Ela executa apenas uma vez e para",
+          "Ela entra em chamadas infinitas até causar estouro de pilha (Stack Overflow)",
+          "O código roda duas vezes mais rápido"
+        ],
+        answer: 2,
+        explanation: "Sem um caso base, a função chama a si mesma indefinidamente, esgotando a memória da pilha de chamadas (Stack Overflow).",
+        hint: "Sem uma condição de parada, as chamadas acumulam na memória sem fim."
+      },
+      {
+        topic: "12. Busca Linear vs Busca Binária",
+        question: "Qual é o pré-requisito obrigatório para que o algoritmo de Busca Binária funcione corretamente em um vetor?",
+        options: [
+          "O vetor precisa ter tamanho par",
+          "O vetor precisa estar previamente ordenado",
+          "O vetor não pode conter números negativos",
+          "O vetor deve ter menos de 100 elementos"
+        ],
+        answer: 1,
+        explanation: "A Busca Binária descarta metade do vetor a cada passo comparando com o elemento do meio; isso só é válido se os dados estiverem ordenados.",
+        hint: "Para saber se o valor procurado está à esquerda ou à direita do meio, os elementos precisam seguir uma ordem."
+      },
+      {
+        topic: "13. Notação Big O (Complexidade de Tempo)",
+        question: "Qual classe de complexidade Big O representa um algoritmo cujo tempo de execução NÃO cresce conforme o tamanho da entrada 'n' aumenta?",
+        options: ["O(1) - Constante", "O(n) - Linear", "O(n²) - Quadrática", "O(log n) - Logarítmica"],
+        answer: 0,
+        explanation: "O(1) significa tempo constante: acessar um elemento de um array pelo índice leva o mesmo tempo tendo 10 ou 10 milhões de itens.",
+        hint: "Qual notação não depende da variável 'n'?"
+      },
+      {
+        topic: "14. Algoritmos de Ordenação",
+        question: "Entre Bubble Sort e Quick Sort, qual deles possui melhor desempenho médio para grandes volumes de dados?",
+        options: [
+          "Bubble Sort, com complexidade média O(n²)",
+          "Quick Sort, com complexidade média O(n log n)",
+          "Ambos têm exatamente o mesmo desempenho",
+          "Bubble Sort, pois não usa comparações"
+        ],
+        answer: 1,
+        explanation: "O Quick Sort usa divisão e conquista alcançando O(n log n) em média, muito superior ao O(n²) do Bubble Sort para listas grandes.",
+        hint: "Lembre-se que O(n log n) cresce muito mais devagar que O(n²)."
+      },
+      {
+        topic: "15. Pilhas (Stack - LIFO)",
+        question: "Uma Pilha (Stack) segue o princípio LIFO (Last In, First Out). Se inserirmos 1, depois 2 e depois 3, qual elemento será removido primeiro?",
+        options: ["1", "2", "3", "Qualquer um aleatoriamente"],
+        answer: 2,
+        explanation: "LIFO significa 'último a entrar, primeiro a sair'. Como 3 foi o último inserido no topo da pilha, ele é o primeiro a sair.",
+        hint: "Imagine uma pilha de pratos: qual prato você retira primeiro?"
+      },
+      {
+        topic: "16. Filas (Queue - FIFO)",
+        question: "Uma Fila (Queue) segue o princípio FIFO (First In, First Out). Se inserirmos A, depois B e depois C, qual elemento será atendido primeiro?",
+        options: ["A", "B", "C", "C e B juntos"],
+        answer: 0,
+        explanation: "FIFO significa 'primeiro a entrar, primeiro a sair', exatamente como uma fila de atendimento real.",
+        hint: "Em uma fila de banco, quem chegou primeiro é atendido primeiro."
+      },
+      {
+        topic: "17. Tabelas Hash (Chave-Valor)",
+        question: "Qual é a principal vantagem de usar uma Tabela Hash (dicionário/mapa) para buscar dados por uma chave?",
+        options: [
+          "Manter os dados sempre em ordem alfabética automática",
+          "Busca, inserção e remoção em tempo médio constante O(1)",
+          "Não utilizar memória RAM",
+          "Funcionar apenas com chaves numéricas sequenciais"
+        ],
+        answer: 1,
+        explanation: "A função hash converte a chave diretamente em um índice da tabela, permitindo acesso médio em O(1).",
+        hint: "Tabelas Hash são famosas por encontrarem valores quase instantaneamente pela chave."
+      },
+      {
+        topic: "18. Curto-Circuito em Operadores Lógicos",
+        question: "Na expressão 'if (false && minhaFuncao())', o que acontece devido à avaliação em curto-circuito?",
+        options: [
+          "minhaFuncao() é executada duas vezes",
+          "minhaFuncao() NÃO é executada, pois o resultado do && já é garantidamente falso",
+          "O programa gera um erro de sintaxe",
+          "O resultado final será verdadeiro"
+        ],
+        answer: 1,
+        explanation: "No operador E (&&), se o lado esquerdo já for falso, o resultado inteiro será falso, então o lado direito nem é avaliado.",
+        hint: "Se a primeira parte de um 'E' já é falsa, faz sentido testar a segunda?"
+      },
+      {
+        topic: "19. Árvores e Grafos",
+        question: "Qual é a principal diferença estrutural entre uma Árvore e um Grafo genérico?",
+        options: [
+          "Árvores não possuem nós (vértices)",
+          "Grafos não podem ter conexões (arestas)",
+          "Uma árvore é um grafo conexo e acíclico (sem ciclos), com hierarquia",
+          "Árvores só podem ter no máximo 3 nós"
+        ],
+        answer: 2,
+        explanation: "Árvores são um caso especial de grafos: são conectadas, hierárquicas e não possuem ciclos fechados.",
+        hint: "Em uma árvore genealógica ou de pastas, os caminhos não formam loops fechados."
+      },
+      {
+        topic: "20. Divisão e Conquista / Programação Dinâmica",
+        question: "Qual é a ideia central da Programação Dinâmica para otimizar algoritmos recursivos como o cálculo de Fibonacci?",
+        options: [
+          "Apagar variáveis aleatoriamente para economizar memória",
+          "Armazenar resultados de subproblemas já resolvidos (memoização/tabulação) para evitar recalculá-los",
+          "Executar o código sem usar funções",
+          "Substituir todos os números inteiros por textos"
+        ],
+        answer: 1,
+        explanation: "A Programação Dinâmica guarda soluções de subproblemas sobrepostos (memoização ou tabela), reduzindo drasticamente o tempo de execução.",
+        hint: "Por que calcular o mesmo valor várias vezes se você pode guardá-lo na memória?"
+      }
+    ];
+
+    /* =========================================================================
+       2. GERADOR DE MAPAS DAS 20 FASES (100% JOGÁVEIS E PROGRESSIVOS)
+       ========================================================================= */
+    // Cada obstáculo: { type: 'spike' | 'block' | 'pad' | 'orb', x, y }
+    // y=0 é o chão. O cubo tem tamanho 1x1x1.
+    function generateLevelData(levelIndex) {
+      const meta = LEVELS_META[levelIndex];
+      const obstacles = [];
+      let cursor = 16; // Espaço inicial seguro para o jogador se preparar
+
+      // Quantidade de segmentos cresce suavemente (duração ~18s a ~28s)
+      const totalSegments = 12 + Math.floor(levelIndex * 0.65);
+
+      // Função pseudo-aleatória determinística por fase para cada fase ter seu mapa fixo e único
+      let seed = (levelIndex + 1) * 9301 + 49297;
+      function rand() {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      }
+
+      // Espaçamento mínimo proporcional à velocidade da fase para garantir saltos 100% possíveis
+      const safeGap = Math.round(meta.speed * 0.72);
+
+      for (let s = 0; s < totalSegments; s++) {
+        const difficulty = levelIndex + 1; // 1 a 20
+        const r = rand();
+
+        if (difficulty <= 3) {
+          // Fases 1-3: Introdução (espinhos simples, plataformas fáceis, primeiros pads)
+          if (r < 0.35) {
+            obstacles.push({ type: 'spike', x: cursor, y: 0 });
+            cursor += safeGap + 2;
+          } else if (r < 0.65) {
+            // Plataforma simples para pular em cima
+            obstacles.push({ type: 'block', x: cursor, y: 0 });
+            obstacles.push({ type: 'block', x: cursor + 1, y: 0 });
+            obstacles.push({ type: 'block', x: cursor + 2, y: 0 });
+            cursor += safeGap + 4;
+          } else if (r < 0.85) {
+            // Espinho duplo espaçado ou 2 espinhos juntos
+            obstacles.push({ type: 'spike', x: cursor, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 1, y: 0 });
+            cursor += safeGap + 3;
+          } else {
+            // Jump Pad + plataforma elevada
+            obstacles.push({ type: 'pad', x: cursor, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 2, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 3, y: 0 });
+            obstacles.push({ type: 'block', x: cursor + 5, y: 1 });
+            obstacles.push({ type: 'block', x: cursor + 6, y: 1 });
+            cursor += safeGap + 8;
+          }
+        } else if (difficulty <= 9) {
+          // Fases 4-9: Escadas, Jump Pads, primeiros Jump Orbs
+          if (r < 0.22) {
+            // Espinhos duplos
+            obstacles.push({ type: 'spike', x: cursor, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 1, y: 0 });
+            cursor += safeGap + 3;
+          } else if (r < 0.45) {
+            // Escada de 2 degraus
+            obstacles.push({ type: 'block', x: cursor, y: 0 });
+            obstacles.push({ type: 'block', x: cursor + 1, y: 0 });
+            obstacles.push({ type: 'block', x: cursor + 5, y: 1 });
+            obstacles.push({ type: 'block', x: cursor + 6, y: 1 });
+            obstacles.push({ type: 'spike', x: cursor + 3, y: 0 });
+            cursor += safeGap + 9;
+          } else if (r < 0.70) {
+            // Jump Pad sobre espinhos
+            obstacles.push({ type: 'pad', x: cursor, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 2, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 3, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 4, y: 0 });
+            cursor += safeGap + 7;
+          } else {
+            // Jump Orb sobre espinhos
+            obstacles.push({ type: 'spike', x: cursor + 1, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 2, y: 0 });
+            obstacles.push({ type: 'orb',   x: cursor + 3, y: 2.1 });
+            obstacles.push({ type: 'spike', x: cursor + 4, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 5, y: 0 });
+            cursor += safeGap + 9;
+          }
+        } else {
+          // Fases 10-20: Combinações rítmicas avançadas (triplos, escadas altas, combos pad+orb)
+          if (r < 0.20) {
+            // Espinho triplo (calibrado para velocidades altas)
+            obstacles.push({ type: 'spike', x: cursor, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 1, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 2, y: 0 });
+            cursor += safeGap + 4;
+          } else if (r < 0.42) {
+            // Escada rítmica de 3 níveis
+            obstacles.push({ type: 'block', x: cursor, y: 0 });
+            obstacles.push({ type: 'block', x: cursor + 1, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 3, y: 0 });
+            obstacles.push({ type: 'block', x: cursor + 5, y: 1 });
+            obstacles.push({ type: 'block', x: cursor + 6, y: 1 });
+            obstacles.push({ type: 'spike', x: cursor + 8, y: 0 });
+            obstacles.push({ type: 'block', x: cursor + 10, y: 2 });
+            obstacles.push({ type: 'block', x: cursor + 11, y: 2 });
+            cursor += safeGap + 14;
+          } else if (r < 0.68) {
+            // Combo Plataforma + Espinho no topo ou salto com Orb
+            obstacles.push({ type: 'block', x: cursor, y: 0 });
+            obstacles.push({ type: 'block', x: cursor + 1, y: 0 });
+            obstacles.push({ type: 'block', x: cursor + 2, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 4, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 5, y: 0 });
+            obstacles.push({ type: 'orb',   x: cursor + 6, y: 2.2 });
+            obstacles.push({ type: 'spike', x: cursor + 7, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 8, y: 0 });
+            cursor += safeGap + 12;
+          } else if (r < 0.86) {
+            // Jump Pad alto para plataforma elevada com espinho abaixo
+            obstacles.push({ type: 'pad', x: cursor, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 2, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 3, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 4, y: 0 });
+            obstacles.push({ type: 'block', x: cursor + 6, y: 2 });
+            obstacles.push({ type: 'block', x: cursor + 7, y: 2 });
+            obstacles.push({ type: 'block', x: cursor + 8, y: 2 });
+            cursor += safeGap + 12;
+          } else {
+            // Sequência rápida de 2 saltos seguidos
+            obstacles.push({ type: 'spike', x: cursor, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + 1, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + safeGap + 2, y: 0 });
+            obstacles.push({ type: 'spike', x: cursor + safeGap + 3, y: 0 });
+            cursor += safeGap * 2 + 5;
+          }
+        }
+      }
+
+      const finishX = cursor + 8;
+      return { meta, obstacles, finishX };
+    }
+
+    /* =========================================================================
+       3. SISTEMA DE ÁUDIO E MÚSICA PROCEDURAL (WEB AUDIO API)
+       ========================================================================= */
+    class SynthAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.musicGain = null;
+        this.sfxGain = null;
+        this.isMuted = false;
+        this.volume = 0.65;
+        this.isPlayingMusic = false;
+        this.schedulerId = null;
+        this.nextNoteTime = 0;
+        this.currentStep = 0;
+        this.bpm = 128;
+        this.themeIdx = 0;
+
+        // 5 temas musicais EDM/Synthwave (frequências em Hz)
+        this.themes = [
+          {
+            bass: [55.0, 55.0, 65.41, 73.42], // A1, A1, C2, D2
+            arp:  [220, 261.63, 329.63, 392, 440, 392, 329.63, 261.63]
+          },
+          {
+            bass: [65.41, 73.42, 82.41, 61.74], // C2, D2, E2, B1
+            arp:  [261.63, 329.63, 392, 523.25, 493.88, 392, 329.63, 293.66]
+          },
+          {
+            bass: [49.0, 49.0, 58.27, 65.41], // G1, G1, Bb1, C2
+            arp:  [196, 233.08, 293.66, 392, 349.23, 293.66, 233.08, 196]
+          },
+          {
+            bass: [73.42, 65.41, 58.27, 55.0], // D2, C2, Bb1, A1
+            arp:  [293.66, 349.23, 440, 587.33, 523.25, 440, 349.23, 329.63]
+          },
+          {
+            bass: [61.74, 73.42, 82.41, 92.50], // B1, D2, E2, F#2
+            arp:  [246.94, 293.66, 369.99, 493.88, 440, 369.99, 329.63, 293.66]
+          }
+        ];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.musicGain = this.ctx.createGain();
+          this.sfxGain = this.ctx.createGain();
+
+          this.musicGain.gain.value = 0.55;
+          this.sfxGain.gain.value = 0.85;
+
+          this.musicGain.connect(this.masterGain);
+          this.sfxGain.connect(this.masterGain);
+          this.masterGain.connect(this.ctx.destination);
+          this.updateVolume();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      setVolume(val) {
+        this.volume = Math.max(0, Math.min(1, val));
+        this.updateVolume();
+      }
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        this.updateVolume();
+        return this.isMuted;
+      }
+
+      updateVolume() {
+        if (!this.masterGain || !this.ctx) return;
+        this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : this.volume, this.ctx.currentTime, 0.02);
+      }
+
+      startMusic(bpm, themeIdx) {
+        this.init();
+        this.bpm = bpm || 128;
+        this.themeIdx = (themeIdx || 0) % this.themes.length;
+        if (this.isPlayingMusic) return;
+        this.isPlayingMusic = true;
+        this.currentStep = 0;
+        this.nextNoteTime = this.ctx.currentTime + 0.05;
+        this.schedulerId = setInterval(() => this.schedule(), 25);
+      }
+
+      stopMusic() {
+        this.isPlayingMusic = false;
+        if (this.schedulerId) {
+          clearInterval(this.schedulerId);
+          this.schedulerId = null;
+        }
+      }
+
+      schedule() {
+        if (!this.ctx || !this.isPlayingMusic) return;
+        const stepDur = (60 / this.bpm) / 4; // Semicolcheias (16th notes)
+        while (this.nextNoteTime < this.ctx.currentTime + 0.12) {
+          this.playStep(this.currentStep, this.nextNoteTime, stepDur);
+          this.nextNoteTime += stepDur;
+          this.currentStep = (this.currentStep + 1) % 32;
+        }
+      }
+
+      playStep(step, time, dur) {
+        const theme = this.themes[this.themeIdx];
+        // Kick nos tempos 0, 4, 8, 12...
+        if (step % 4 === 0) this.playKick(time);
+        // Snare nos tempos 4, 12, 20, 28
+        if (step % 8 === 4) this.playSnare(time);
+        // Hi-hat nos contratempos
+        if (step % 2 === 1) this.playHiHat(time, step % 4 === 2 ? 0.08 : 0.04);
+
+        // Linha de baixo pulsante
+        const barIdx = Math.floor(step / 8) % theme.bass.length;
+        if (step % 2 === 0) {
+          this.playBass(theme.bass[barIdx], time, dur * 1.6);
+        }
+
+        // Melodia arpejada synthwave
+        const arpNote = theme.arp[step % theme.arp.length];
+        if (step % 2 === 0 || step % 7 === 0) {
+          const octaveMult = (step >= 16 && step % 4 === 0) ? 2 : 1;
+          this.playLead(arpNote * octaveMult, time, dur * 1.4);
+        }
+      }
+
+      playKick(time) {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(145, time);
+        osc.frequency.exponentialRampToValueAtTime(38, time + 0.11);
+        gain.gain.setValueAtTime(0.65, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.14);
+        osc.connect(gain);
+        gain.connect(this.musicGain);
+        osc.start(time);
+        osc.stop(time + 0.15);
+      }
+
+      playSnare(time) {
+        const bufferSize = this.ctx.sampleRate * 0.1;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 1100;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.28, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.musicGain);
+        noise.start(time);
+      }
+
+      playHiHat(time, vol) {
+        const bufferSize = this.ctx.sampleRate * 0.035;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 6500;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(vol, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.035);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.musicGain);
+        noise.start(time);
+      }
+
+      playBass(freq, time, dur) {
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, time);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(420, time);
+        filter.frequency.exponentialRampToValueAtTime(140, time + dur);
+
+        gain.gain.setValueAtTime(0.26, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.musicGain);
+        osc.start(time);
+        osc.stop(time + dur + 0.01);
+      }
+
+      playLead(freq, time, dur) {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, time);
+        gain.gain.setValueAtTime(0.075, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+        osc.connect(gain);
+        gain.connect(this.musicGain);
+        osc.start(time);
+        osc.stop(time + dur + 0.01);
+      }
+
+      // Efeitos Sonoros (SFX)
+      playSFX(type) {
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        if (type === 'jump') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(560, now + 0.11);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.connect(gain); gain.connect(this.sfxGain);
+          osc.start(now); osc.stop(now + 0.13);
+        } else if (type === 'pad') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.22);
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain); gain.connect(this.sfxGain);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === 'orb') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(1100, now + 0.15);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          osc.connect(gain); gain.connect(this.sfxGain);
+          osc.start(now); osc.stop(now + 0.18);
+        } else if (type === 'crash') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.exponentialRampToValueAtTime(32, now + 0.35);
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.connect(gain); gain.connect(this.sfxGain);
+          osc.start(now); osc.stop(now + 0.38);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + i * 0.08);
+            g.gain.setValueAtTime(0.28, now + i * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.32);
+            o.connect(g); g.connect(this.sfxGain);
+            o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.35);
+          });
+        } else if (type === 'correct') {
+          [587.33, 880].forEach((f, i) => {
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(f, now + i * 0.1);
+            g.gain.setValueAtTime(0.3, now + i * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.25);
+            o.connect(g); g.connect(this.sfxGain);
+            o.start(now + i * 0.1); o.stop(now + i * 0.1 + 0.26);
+          });
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(120, now + 0.28);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain); gain.connect(this.sfxGain);
+          osc.start(now); osc.stop(now + 0.32);
+        } else if (type === 'achievement') {
+          // Fanfarra curta neon
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(f, now + i * 0.065);
+            g.gain.setValueAtTime(0.24, now + i * 0.065);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.25);
+            o.connect(g); g.connect(this.sfxGain);
+            o.start(now + i * 0.065); o.stop(now + i * 0.065 + 0.28);
+          });
+        } else if (type === 'levelup') {
+          // Acorde ascendente épico
+          [261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + i * 0.06);
+            g.gain.setValueAtTime(0.28, now + i * 0.06);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.45);
+            o.connect(g); g.connect(this.sfxGain);
+            o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.48);
+          });
+        }
+      }
+    }
+
+    const audio = new SynthAudioEngine();
+
+    /* =========================================================================
+       4. MOTOR 3D (THREE.JS), PERFIL PERSISTENTE E LÓGICA DO JOGO
+       ========================================================================= */
+    const STORAGE_KEY_STAGES  = 'geo_logic_3d_stages_v2';
+    const STORAGE_KEY_PROFILE = 'geo_logic_3d_profile_v2';
+
+    // Progresso das 20 fases (pode ser reiniciado)
+    let stageProgress = {
+      unlockedUpTo: 1,
+      completed: [],
+      bestPercent: {},
+      freeMode: false
+    };
+
+    // Perfil permanente do jogador (preservado mesmo ao recomeçar as fases)
+    let playerProfile = {
+      level: 1,
+      xp: 0,
+      totalXp: 0,
+      achievements: [],
+      stats: {
+        totalJumps: 0,
+        totalDeaths: 0,
+        totalPadsOrbs: 0,
+        quizzesFirstTry: 0,
+        currentQuizStreak: 0,
+        maxQuizStreak: 0,
+        cyclesRestarted: 0,
+        totalAttempts: 0
+      }
+    };
+
+    function loadSave() {
+      try {
+        const rawStages = localStorage.getItem(STORAGE_KEY_STAGES);
+        if (rawStages) stageProgress = { ...stageProgress, ...JSON.parse(rawStages) };
+
+        const rawProfile = localStorage.getItem(STORAGE_KEY_PROFILE);
+        if (rawProfile) {
+          const parsed = JSON.parse(rawProfile);
+          playerProfile = {
+            ...playerProfile,
+            ...parsed,
+            stats: { ...playerProfile.stats, ...(parsed.stats || {}) }
+          };
+        }
+      } catch (e) { /* ignora erro de storage */ }
+    }
+
+    function persistSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY_STAGES, JSON.stringify(stageProgress));
+        localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(playerProfile));
+      } catch (e) { /* ignora erro de storage */ }
+    }
+
+    loadSave();
+
+    // Sistema de XP, Level Up e Conquistas
+    function showToast(icon, label, title, xpText, isXpOnly = false) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast-item ${isXpOnly ? 'xp-toast' : ''}`;
+      el.innerHTML = `
+        <div class="toast-icon">${icon}</div>
+        <div class="toast-body">
+          <div class="toast-label" style="${isXpOnly ? 'color:#00f3ff;' : ''}">${label}</div>
+          <div class="toast-title">${title}</div>
+          ${xpText ? `<div class="toast-xp">${xpText}</div>` : ''}
+        </div>
+      `;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('hide');
+        setTimeout(() => el.remove(), 380);
+      }, 3600);
+    }
+
+    function showLevelUpBanner(newLevel) {
+      const banner = document.getElementById('levelup-banner');
+      document.getElementById('levelup-detail').textContent = `Nível ${newLevel} • ${getRankForLevel(newLevel)}`;
+      banner.classList.add('show');
+      audio.playSFX('levelup');
+      setTimeout(() => banner.classList.remove('show'), 2800);
+    }
+
+    function awardXP(amount, reason = '') {
+      if (amount <= 0) return;
+      playerProfile.xp += amount;
+      playerProfile.totalXp += amount;
+
+      let leveledUp = false;
+      let needed = getXpForNextLevel(playerProfile.level);
+      while (playerProfile.xp >= needed) {
+        playerProfile.xp -= needed;
+        playerProfile.level++;
+        leveledUp = true;
+        needed = getXpForNextLevel(playerProfile.level);
+      }
+
+      if (reason) {
+        showToast('✨', 'GANHO DE XP', reason, `+${amount} XP`, true);
+      }
+
+      if (leveledUp) {
+        showLevelUpBanner(playerProfile.level);
+        if (playerProfile.level >= 5) unlockAchievement('const_evo');
+      }
+
+      persistSave();
+      updateAllProfileUI();
+    }
+
+    function unlockAchievement(achId) {
+      if (playerProfile.achievements.includes(achId)) return;
+      const def = ACHIEVEMENTS_DEF.find(a => a.id === achId);
+      if (!def) return;
+
+      playerProfile.achievements.push(achId);
+      persistSave();
+      audio.playSFX('achievement');
+      showToast(def.icon, 'CONQUISTA DESBLOQUEADA!', def.title, `+${def.xp} XP`);
+      awardXP(def.xp);
+      updateAllProfileUI();
+    }
+
+    function checkStatAchievements() {
+      const s = playerProfile.stats;
+      if (s.totalJumps >= 50) unlockAchievement('loop_jumper');
+      if (s.totalJumps >= 200) unlockAchievement('neon_marathon');
+      if (s.totalDeaths >= 20) unlockAchievement('debug_persist');
+      if (s.totalPadsOrbs >= 10) unlockAchievement('gravity_master');
+      if (s.currentQuizStreak >= 5 || s.maxQuizStreak >= 5) unlockAchievement('perfect_streak');
+      if (playerProfile.level >= 5) unlockAchievement('const_evo');
+      if (s.cyclesRestarted >= 1) unlockAchievement('new_cycle');
+      if (stageProgress.completed.length >= 20) unlockAchievement('algo_master');
+    }
+
+    function getAchievementProgress(def) {
+      const s = playerProfile.stats;
+      if (playerProfile.achievements.includes(def.id)) return def.max;
+      switch (def.id) {
+        case 'loop_jumper':    return Math.min(def.max, s.totalJumps);
+        case 'neon_marathon':  return Math.min(def.max, s.totalJumps);
+        case 'debug_persist':  return Math.min(def.max, s.totalDeaths);
+        case 'gravity_master': return Math.min(def.max, s.totalPadsOrbs);
+        case 'perfect_streak': return Math.min(def.max, Math.max(s.currentQuizStreak, s.maxQuizStreak));
+        case 'const_evo':      return Math.min(def.max, playerProfile.level);
+        case 'algo_master':    return Math.min(def.max, stageProgress.completed.length);
+        default:               return 0;
+      }
+    }
+
+    function updateAllProfileUI() {
+      const lv = playerProfile.level;
+      const rank = getRankForLevel(lv);
+      const needed = getXpForNextLevel(lv);
+      const pct = Math.min(100, Math.round((playerProfile.xp / needed) * 100));
+      const xpLabel = `${playerProfile.xp} / ${needed} XP`;
+
+      // Menu
+      const menuLv = document.getElementById('menu-level');
+      if (menuLv) {
+        menuLv.textContent = lv;
+        document.getElementById('menu-rank').textContent = rank;
+        document.getElementById('menu-xp-text').textContent = xpLabel;
+        document.getElementById('menu-xp-fill').style.width = pct + '%';
+        document.getElementById('menu-ach-count').textContent = `${playerProfile.achievements.length}/${ACHIEVEMENTS_DEF.length}`;
+      }
+
+      // Seleção de Fases
+      const levelsLv = document.getElementById('levels-level');
+      if (levelsLv) {
+        levelsLv.textContent = lv;
+        document.getElementById('levels-rank').textContent = rank;
+        document.getElementById('levels-xp-text').textContent = xpLabel;
+        document.getElementById('levels-xp-fill').style.width = pct + '%';
+      }
+
+      // Quiz Resumo
+      const quizLv = document.getElementById('quiz-level');
+      if (quizLv) {
+        quizLv.textContent = lv;
+        document.getElementById('quiz-rank').textContent = rank;
+        document.getElementById('quiz-xp-text').textContent = xpLabel;
+        document.getElementById('quiz-xp-fill').style.width = pct + '%';
+      }
+    }
+
+    // Constantes físicas calibradas
+    const GRAVITY = -46;
+    const JUMP_VEL = 14.8;
+    const PAD_VEL = 20.6;
+    const ORB_VEL = 15.2;
+
+    // Estado do jogo
+    let gameState = 'MENU'; // MENU, PLAYING, PAUSED, DEAD, QUIZ, VICTORY
+    let currentLevelIdx = 0;
+    let currentLevelData = null;
+    let levelAttempts = 1;
+    let deadTimer = 0;
+    let cameraShakeTime = 0;
+    let quizMissedThisLevel = false;
+    let previousScreenBeforeModal = 'screen-menu';
+
+    // Estado físico do jogador e controles
+    const player = { x: 0, y: 0.5, vy: 0, onGround: true, rotZ: 0 };
+    let isJumpHeld = false;
+    let jumpJustPressed = false;
+
+    // Variáveis do motor 3D (Three.js)
+    let scene, camera, renderer;
+    let playerMesh, playerLight;
+    let floorMesh, floorTexture;
+    let levelGroup, bgGroup, particlesGroup;
+    let orbMeshes = [];
+    let portalMesh = null;
+    const trailParticles = [];
+    const crashParticles = [];
+
+    // Gera textura de grade neon para o piso infinito
+    function createGridTexture(colorHex) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      const hex = '#' + colorHex.toString(16).padStart(6, '0');
+
+      ctx.fillStyle = '#070a18';
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Grade secundária suave
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 2;
+      for (let i = 64; i < 256; i += 64) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+      }
+
+      // Borda neon principal do ladrilho
+      ctx.strokeStyle = hex;
+      ctx.lineWidth = 8;
+      ctx.shadowColor = hex;
+      ctx.shadowBlur = 14;
+      ctx.strokeRect(4, 4, 248, 248);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(40, 8);
+      return tex;
+    }
+
+    // Gera textura estilizada para o cubo do jogador
+    function createPlayerFaceTexture(colorHex) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      const hex = '#' + colorHex.toString(16).padStart(6, '0');
+
+      ctx.fillStyle = '#0b1024';
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Moldura externa neon
+      ctx.strokeStyle = hex;
+      ctx.lineWidth = 18;
+      ctx.strokeRect(14, 14, 228, 228);
+
+      // Moldura interna branca
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(44, 44, 168, 168);
+
+      // Olhos e sorriso estilizados estilo Geometry Dash
+      ctx.fillStyle = hex;
+      ctx.fillRect(74, 82, 34, 34);
+      ctx.fillRect(148, 82, 34, 34);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(78, 148, 100, 22);
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    // Inicializa cena, câmera, luzes, piso e cubo 3D
+    function initThree() {
+      const container = document.getElementById('game-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(LEVELS_META[0].bg);
+      scene.fog = new THREE.FogExp2(LEVELS_META[0].bg, 0.024);
+
+      camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 180);
+      camera.position.set(-4.5, 3.8, 8.8);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      // Iluminação ambiente + direcional + luz dinâmica do cubo
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+      dirLight.position.set(12, 24, 16);
+      scene.add(dirLight);
+
+      playerLight = new THREE.PointLight(LEVELS_META[0].primary, 2.2, 14);
+      playerLight.position.set(0, 1.8, 2);
+      scene.add(playerLight);
+
+      // Piso em grade neon (120 / 40 repetições = 3.0 unidades por ladrilho)
+      floorTexture = createGridTexture(LEVELS_META[0].primary);
+      const floorGeo = new THREE.PlaneGeometry(120, 24);
+      const floorMat = new THREE.MeshStandardMaterial({
+        map: floorTexture,
+        roughness: 0.35,
+        metalness: 0.4
+      });
+      floorMesh = new THREE.Mesh(floorGeo, floorMat);
+      floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.position.set(20, 0, 0);
+      scene.add(floorMesh);
+
+      // Cubo 3D do jogador
+      const playerGeo = new THREE.BoxGeometry(1, 1, 1);
+      const playerMat = new THREE.MeshStandardMaterial({
+        map: createPlayerFaceTexture(LEVELS_META[0].primary),
+        emissive: LEVELS_META[0].secondary,
+        emissiveIntensity: 0.35,
+        roughness: 0.2,
+        metalness: 0.3
+      });
+      playerMesh = new THREE.Mesh(playerGeo, playerMat);
+      playerMesh.position.set(0, 0.5, 0);
+      scene.add(playerMesh);
+
+      // Grupos organizados para fase, cenário e partículas
+      levelGroup = new THREE.Group();
+      bgGroup = new THREE.Group();
+      particlesGroup = new THREE.Group();
+      scene.add(bgGroup);
+      scene.add(levelGroup);
+      scene.add(particlesGroup);
+
+      applyLevelTheme(LEVELS_META[0]);
+
+      // Responsividade do canvas ao redimensionar a tela
+      window.addEventListener('resize', () => {
+        if (!renderer || !camera) return;
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    // Constrói pilares synthwave 3D ao fundo do cenário
+    function buildBackgroundDecor(primaryHex, secondaryHex) {
+      while (bgGroup.children.length > 0) bgGroup.remove(bgGroup.children[0]);
+
+      const pillarMat = new THREE.MeshStandardMaterial({
+        color: 0x0b1026,
+        emissive: secondaryHex,
+        emissiveIntensity: 0.28,
+        roughness: 0.4,
+        metalness: 0.5
+      });
+      const edgeMat = new THREE.LineBasicMaterial({ color: primaryHex, transparent: true, opacity: 0.45 });
+
+      for (let x = -12; x <= 420; x += 14) {
+        const h = 6 + ((Math.abs(x * 17) % 14));
+        const geo = new THREE.BoxGeometry(2.4, h, 2.4);
+        const mesh = new THREE.Mesh(geo, pillarMat);
+        mesh.position.set(x, h / 2 - 0.5, -8 - ((Math.abs(x) % 3) * 4));
+        mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat));
+        bgGroup.add(mesh);
+      }
+    }
+
+    // Aplica paleta de cores, neblina e texturas da fase atual
+    function applyLevelTheme(meta) {
+      scene.background = new THREE.Color(meta.bg);
+      scene.fog = new THREE.FogExp2(meta.bg, 0.024);
+      playerLight.color.setHex(meta.primary);
+
+      floorTexture = createGridTexture(meta.primary);
+      floorMesh.material.map = floorTexture;
+      floorMesh.material.needsUpdate = true;
+
+      playerMesh.material.map = createPlayerFaceTexture(meta.primary);
+      playerMesh.material.emissive.setHex(meta.secondary);
+      playerMesh.material.needsUpdate = true;
+
+      buildBackgroundDecor(meta.primary, meta.secondary);
+    }
+
+    function buildLevelGeometry(levelData) {
+      while (levelGroup.children.length > 0) levelGroup.remove(levelGroup.children[0]);
+      orbMeshes = [];
+
+      const { meta, obstacles, finishX } = levelData;
+
+      // Materiais compartilhados
+      const spikeGeo = new THREE.ConeGeometry(0.52, 1.0, 4);
+      const spikeMat = new THREE.MeshStandardMaterial({
+        color: 0xff1e56,
+        emissive: 0xff0044,
+        emissiveIntensity: 0.65,
+        roughness: 0.2
+      });
+
+      const blockGeo = new THREE.BoxGeometry(1, 1, 1);
+      const blockMat = new THREE.MeshStandardMaterial({
+        color: 0x101830,
+        emissive: meta.primary,
+        emissiveIntensity: 0.28,
+        roughness: 0.25,
+        metalness: 0.5
+      });
+      const blockEdgeMat = new THREE.LineBasicMaterial({ color: meta.primary });
+
+      const padGeo = new THREE.BoxGeometry(0.95, 0.22, 0.95);
+      const padMat = new THREE.MeshStandardMaterial({
+        color: 0xffee00,
+        emissive: 0xffaa00,
+        emissiveIntensity: 0.9
+      });
+
+      const orbGeo = new THREE.OctahedronGeometry(0.45, 1);
+      const orbMat = new THREE.MeshStandardMaterial({
+        color: 0xffee00,
+        emissive: 0xffcc00,
+        emissiveIntensity: 0.95
+      });
+      const ringGeo = new THREE.TorusGeometry(0.62, 0.06, 8, 24);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+      obstacles.forEach((ob) => {
+        ob.used = false; // Para Jump Orbs
+        if (ob.type === 'spike') {
+          const mesh = new THREE.Mesh(spikeGeo, spikeMat);
+          mesh.position.set(ob.x, ob.y + 0.5, 0);
+          mesh.rotation.y = Math.PI / 4;
+          levelGroup.add(mesh);
+        } else if (ob.type === 'block') {
+          const mesh = new THREE.Mesh(blockGeo, blockMat);
+          mesh.position.set(ob.x, ob.y + 0.5, 0);
+          const edges = new THREE.LineSegments(new THREE.EdgesGeometry(blockGeo), blockEdgeMat);
+          mesh.add(edges);
+          levelGroup.add(mesh);
+        } else if (ob.type === 'pad') {
+          const mesh = new THREE.Mesh(padGeo, padMat);
+          mesh.position.set(ob.x, ob.y + 0.11, 0);
+          levelGroup.add(mesh);
+        } else if (ob.type === 'orb') {
+          const group = new THREE.Group();
+          const core = new THREE.Mesh(orbGeo, orbMat);
+          const ring = new THREE.Mesh(ringGeo, ringMat);
+          group.add(core);
+          group.add(ring);
+          group.position.set(ob.x, ob.y, 0);
+          levelGroup.add(group);
+          orbMeshes.push(group);
+        }
+      });
+
+      // Portal de Chegada 3D
+      const portalGroup = new THREE.Group();
+      const pRing = new THREE.Mesh(
+        new THREE.TorusGeometry(2.3, 0.22, 14, 36),
+        new THREE.MeshStandardMaterial({
+          color: 0x00ffaa,
+          emissive: 0x00ffaa,
+          emissiveIntensity: 1.0
+        })
+      );
+      const pInner = new THREE.Mesh(
+        new THREE.CircleGeometry(2.1, 32),
+        new THREE.MeshBasicMaterial({
+          color: meta.primary,
+          transparent: true,
+          opacity: 0.32,
+          side: THREE.DoubleSide
+        })
+      );
+      portalGroup.add(pRing);
+      portalGroup.add(pInner);
+      portalGroup.position.set(finishX, 2.3, 0);
+      portalGroup.rotation.y = Math.PI / 2;
+      levelGroup.add(portalGroup);
+      portalMesh = portalGroup;
+    }
+
+    function clearParticles() {
+      while (particlesGroup.children.length > 0) particlesGroup.remove(particlesGroup.children[0]);
+      trailParticles.length = 0;
+      crashParticles.length = 0;
+    }
+
+    function spawnTrailParticle() {
+      const meta = currentLevelData ? currentLevelData.meta : LEVELS_META[0];
+      const geo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+      const mat = new THREE.MeshBasicMaterial({ color: meta.primary, transparent: true, opacity: 0.85 });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(player.x - 0.5, player.y - 0.35 + Math.random() * 0.2, (Math.random() - 0.5) * 0.4);
+      particlesGroup.add(mesh);
+      trailParticles.push({ mesh, life: 0.32 });
+    }
+
+    function spawnCrashExplosion() {
+      const meta = currentLevelData.meta;
+      const geo = new THREE.BoxGeometry(0.24, 0.24, 0.24);
+      for (let i = 0; i < 24; i++) {
+        const mat = new THREE.MeshBasicMaterial({
+          color: i % 2 === 0 ? meta.primary : 0xffffff,
+          transparent: true,
+          opacity: 1
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(player.x, player.y, 0);
+        particlesGroup.add(mesh);
+        crashParticles.push({
+          mesh,
+          vx: (Math.random() - 0.3) * 14,
+          vy: (Math.random() * 12) + 2,
+          vz: (Math.random() - 0.5) * 12,
+          life: 0.55
+        });
+      }
+    }
+
+    /* =========================================================================
+       5. CONTROLE DE FASES, COLISÕES E LOOP PRINCIPAL
+       ========================================================================= */
+    function showAttemptToast(num) {
+      const toast = document.getElementById('attempt-toast');
+      toast.textContent = `TENTATIVA ${num}`;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 950);
+    }
+
+    function startLevel(levelIdx, resetAttempts = true) {
+      currentLevelIdx = levelIdx;
+      currentLevelData = generateLevelData(levelIdx);
+      if (resetAttempts) {
+        levelAttempts = 1;
+        quizMissedThisLevel = false;
+      }
+
+      applyLevelTheme(currentLevelData.meta);
+      buildLevelGeometry(currentLevelData);
+      resetPlayerPosition();
+
+      // Atualizar HUD
+      document.getElementById('hud-level-name').textContent =
+        `Fase ${currentLevelData.meta.id}/20 - ${currentLevelData.meta.name}`;
+      document.getElementById('hud-attempts').textContent = levelAttempts;
+      document.getElementById('hud-percent').textContent = '0%';
+      document.getElementById('hud-progress-fill').style.width = '0%';
+
+      hideAllScreens();
+      document.getElementById('hud').classList.remove('hidden');
+      gameState = 'PLAYING';
+      showAttemptToast(levelAttempts);
+
+      audio.stopMusic();
+      audio.startMusic(currentLevelData.meta.bpm, currentLevelData.meta.themeIdx);
+    }
+
+    function resetPlayerPosition() {
+      player.x = 0;
+      player.y = 0.5;
+      player.vy = 0;
+      player.onGround = true;
+      player.rotZ = 0;
+      playerMesh.visible = true;
+      playerMesh.position.set(0, 0.5, 0);
+      playerMesh.rotation.set(0, 0, 0);
+      clearParticles();
+      if (currentLevelData) {
+        currentLevelData.obstacles.forEach(o => { o.used = false; });
+      }
+    }
+
+    function triggerCrash() {
+      if (gameState !== 'PLAYING') return;
+      gameState = 'DEAD';
+      deadTimer = 0.52;
+      cameraShakeTime = 0.35;
+      playerMesh.visible = false;
+      audio.playSFX('crash');
+      spawnCrashExplosion();
+
+      levelAttempts++;
+      playerProfile.stats.totalDeaths++;
+      playerProfile.stats.totalAttempts++;
+      persistSave();
+      checkStatAchievements();
+      document.getElementById('hud-attempts').textContent = levelAttempts;
+    }
+
+    function triggerLevelComplete() {
+      gameState = 'QUIZ';
+      audio.stopMusic();
+      audio.playSFX('win');
+
+      const meta = currentLevelData.meta;
+      stageProgress.bestPercent[meta.id] = 100;
+      persistSave();
+
+      // Conquista por passar sem morrer (1ª tentativa)
+      if (levelAttempts === 1) {
+        unlockAchievement('bug_free');
+      }
+
+      openQuizModal(currentLevelIdx);
+    }
+
+    function updatePhysics(dt) {
+      const speed = currentLevelData.meta.speed;
+      const prevY = player.y;
+
+      // Avanço horizontal
+      player.x += speed * dt;
+
+      // Salto normal no chão
+      if (player.onGround && (isJumpHeld || jumpJustPressed)) {
+        player.vy = JUMP_VEL;
+        player.onGround = false;
+        audio.playSFX('jump');
+        playerProfile.stats.totalJumps++;
+        if (playerProfile.stats.totalJumps === 50 || playerProfile.stats.totalJumps === 200) {
+          checkStatAchievements();
+        }
+      }
+
+      // Gravidade
+      player.vy += GRAVITY * dt;
+      player.y += player.vy * dt;
+
+      let landed = false;
+
+      // Chão base (y = 0 -> centro do cubo em 0.5)
+      if (player.y <= 0.5) {
+        player.y = 0.5;
+        player.vy = 0;
+        landed = true;
+      }
+
+      // Verificar obstáculos próximos
+      const obs = currentLevelData.obstacles;
+      for (let i = 0; i < obs.length; i++) {
+        const ob = obs[i];
+        const dx = Math.abs(player.x - ob.x);
+        if (dx > 1.6) continue;
+
+        if (ob.type === 'spike') {
+          // Hitbox justa (menor que o visual)
+          const dy = Math.abs(player.y - (ob.y + 0.42));
+          if (dx < 0.52 && dy < 0.56) {
+            triggerCrash();
+            return;
+          }
+        } else if (ob.type === 'block') {
+          const blockTop = ob.y + 1.0;
+          if (dx < 0.88) {
+            // Pousar em cima do bloco
+            if (prevY >= blockTop + 0.32 && player.y <= blockTop + 0.52 && player.vy <= 0) {
+              player.y = blockTop + 0.5;
+              player.vy = 0;
+              landed = true;
+            } else if (player.y < blockTop + 0.34 && player.y > ob.y - 0.3) {
+              // Bateu na lateral/frente do bloco
+              triggerCrash();
+              return;
+            }
+          }
+        } else if (ob.type === 'pad') {
+          if (dx < 0.78 && Math.abs(player.y - (ob.y + 0.5)) < 0.65) {
+            player.vy = PAD_VEL;
+            landed = false;
+            audio.playSFX('pad');
+            if (!ob.used) {
+              ob.used = true;
+              playerProfile.stats.totalPadsOrbs++;
+              checkStatAchievements();
+            }
+          }
+        } else if (ob.type === 'orb') {
+          if (!ob.used && dx < 1.05 && Math.abs(player.y - ob.y) < 1.05) {
+            if (jumpJustPressed || isJumpHeld) {
+              ob.used = true;
+              player.vy = ORB_VEL;
+              landed = false;
+              audio.playSFX('orb');
+              playerProfile.stats.totalPadsOrbs++;
+              checkStatAchievements();
+            }
+          }
+        }
+      }
+
+      player.onGround = landed;
+
+      // Rotação do cubo em múltiplos de 90°
+      if (!player.onGround) {
+        player.rotZ -= 7.4 * dt;
+      } else {
+        const targetRot = Math.round(player.rotZ / (Math.PI / 2)) * (Math.PI / 2);
+        player.rotZ += (targetRot - player.rotZ) * Math.min(1, 22 * dt);
+        if (Math.random() < 0.45) spawnTrailParticle();
+      }
+
+      // Atualizar mesh do jogador
+      playerMesh.position.set(player.x, player.y, 0);
+      playerMesh.rotation.z = player.rotZ;
+      playerLight.position.set(player.x, player.y + 1.2, 2);
+
+      // Piso acompanha jogador
+      floorMesh.position.x = player.x + 20;
+      floorTexture.offset.x = (player.x + 20) / 3.0;
+
+      // Progresso HUD
+      const pct = Math.min(100, Math.max(0, Math.floor((player.x / currentLevelData.finishX) * 100)));
+      document.getElementById('hud-percent').textContent = pct + '%';
+      document.getElementById('hud-progress-fill').style.width = pct + '%';
+
+      const lvId = currentLevelData.meta.id;
+      if (pct > (stageProgress.bestPercent[lvId] || 0)) {
+        stageProgress.bestPercent[lvId] = pct;
+      }
+
+      // Chegou ao Portal
+      if (player.x >= currentLevelData.finishX) {
+        triggerLevelComplete();
+      }
+    }
+
+    function updateParticles(dt) {
+      for (let i = trailParticles.length - 1; i >= 0; i--) {
+        const p = trailParticles[i];
+        p.life -= dt;
+        p.mesh.material.opacity = Math.max(0, p.life * 2.5);
+        p.mesh.scale.setScalar(Math.max(0.01, p.life * 3));
+        if (p.life <= 0) {
+          particlesGroup.remove(p.mesh);
+          trailParticles.splice(i, 1);
+        }
+      }
+      for (let i = crashParticles.length - 1; i >= 0; i--) {
+        const p = crashParticles[i];
+        p.life -= dt;
+        p.vy += GRAVITY * 0.5 * dt;
+        p.mesh.position.x += p.vx * dt;
+        p.mesh.position.y += p.vy * dt;
+        p.mesh.position.z += p.vz * dt;
+        p.mesh.rotation.x += 8 * dt;
+        p.mesh.rotation.y += 8 * dt;
+        p.mesh.material.opacity = Math.max(0, p.life * 1.8);
+        if (p.life <= 0) {
+          particlesGroup.remove(p.mesh);
+          crashParticles.splice(i, 1);
+        }
+      }
+    }
+
+    let lastTime = 0;
+    function animate(time) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (time - lastTime) / 1000 || 0.016);
+      lastTime = time;
+
+      if (gameState === 'PLAYING') {
+        updatePhysics(dt);
+        // Câmera acompanha suavemente
+        camera.position.x = player.x - 4.2;
+        camera.position.y += ((3.4 + player.y * 0.32) - camera.position.y) * Math.min(1, 7 * dt);
+        camera.position.z = 9.2;
+        camera.lookAt(player.x + 3.8, 1.4 + player.y * 0.15, 0);
+      } else if (gameState === 'DEAD') {
+        deadTimer -= dt;
+        if (cameraShakeTime > 0) {
+          cameraShakeTime -= dt;
+          const intensity = cameraShakeTime * 0.9;
+          camera.position.x = (player.x - 4.2) + (Math.random() - 0.5) * intensity;
+          camera.position.y = (3.4 + player.y * 0.32) + (Math.random() - 0.5) * intensity;
+        }
+        if (deadTimer <= 0) {
+          resetPlayerPosition();
+          gameState = 'PLAYING';
+          showAttemptToast(levelAttempts);
+        }
+      } else if (gameState === 'MENU' || gameState === 'VICTORY') {
+        // Animação de fundo suave no menu
+        const t = time * 0.0005;
+        floorTexture.offset.x = t * 2.5;
+        playerMesh.position.set(0, 0.5 + Math.abs(Math.sin(t * 4)) * 1.1, 0);
+        playerMesh.rotation.z = -t * 3;
+        camera.position.set(-4.5 + Math.sin(t) * 1.2, 3.8, 8.8);
+        camera.lookAt(2.5, 1.4, 0);
+      }
+
+      // Animar Orbs e Portal
+      orbMeshes.forEach((g) => {
+        g.rotation.y += 2.6 * dt;
+        g.rotation.z += 1.4 * dt;
+      });
+      if (portalMesh) {
+        portalMesh.rotation.x += 1.5 * dt;
+      }
+
+      updateParticles(dt);
+      jumpJustPressed = false;
+      renderer.render(scene, camera);
+    }
+
+    /* =========================================================================
+       6. INTERFACE, QUIZ, CONQUISTAS E SELEÇÃO DE FASES
+       ========================================================================= */
+    function hideAllScreens() {
+      ['screen-menu', 'screen-levels', 'screen-achievements', 'screen-confirm-reset', 'screen-pause', 'screen-quiz', 'screen-victory']
+        .forEach(id => document.getElementById(id).classList.add('hidden'));
+    }
+
+    function renderLevelsGrid() {
+      const grid = document.getElementById('levels-grid');
+      grid.innerHTML = '';
+
+      LEVELS_META.forEach((meta, idx) => {
+        const isUnlocked = stageProgress.freeMode || meta.id <= stageProgress.unlockedUpTo;
+        const isCompleted = stageProgress.completed.includes(meta.id);
+        const bestPct = isCompleted ? 100 : (stageProgress.bestPercent[meta.id] || 0);
+        const colorHex = '#' + meta.primary.toString(16).padStart(6, '0');
+
+        const card = document.createElement('button');
+        card.className = `level-card ${!isUnlocked ? 'locked' : ''} ${isCompleted ? 'completed' : ''}`;
+        card.style.setProperty('--card-color', colorHex);
+
+        card.innerHTML = `
+          <div class="level-num">
+            <span>FASE ${meta.id}</span>
+            <span>${isCompleted ? '✅' : (isUnlocked ? '▶' : '🔒')}</span>
+          </div>
+          <div class="level-name">${meta.name}</div>
+          <div class="level-status">${isCompleted ? '100% • Concluída' : (isUnlocked ? `Melhor: ${bestPct}%` : 'Bloqueada')}</div>
+        `;
+
+        if (isUnlocked) {
+          card.addEventListener('click', () => startLevel(idx, true));
+        }
+        grid.appendChild(card);
+      });
+
+      document.getElementById('btn-unlock-all').textContent =
+        stageProgress.freeMode ? '✅ Modo Livre Ativo' : '🔓 Modo Livre';
+      updateAllProfileUI();
+    }
+
+    function renderAchievementsModal() {
+      const unlockedCount = playerProfile.achievements.length;
+      document.getElementById('ach-header-count').textContent = `${unlockedCount}/${ACHIEVEMENTS_DEF.length}`;
+      document.getElementById('ach-stat-xp').textContent = playerProfile.totalXp;
+      document.getElementById('ach-stat-jumps').textContent = playerProfile.stats.totalJumps;
+      document.getElementById('ach-stat-deaths').textContent = playerProfile.stats.totalDeaths;
+      document.getElementById('ach-stat-quizzes').textContent = playerProfile.stats.quizzesFirstTry;
+      document.getElementById('ach-stat-cycles').textContent = playerProfile.stats.cyclesRestarted;
+
+      const grid = document.getElementById('achievements-grid');
+      grid.innerHTML = '';
+
+      ACHIEVEMENTS_DEF.forEach(def => {
+        const isUnlocked = playerProfile.achievements.includes(def.id);
+        const prog = getAchievementProgress(def);
+        const pct = Math.round((prog / def.max) * 100);
+
+        const card = document.createElement('div');
+        card.className = `ach-card ${isUnlocked ? 'unlocked' : ''}`;
+        card.innerHTML = `
+          <div class="ach-top">
+            <div class="ach-icon">${isUnlocked ? def.icon : '🔒'}</div>
+            <div>
+              <div class="ach-title">${def.title}</div>
+              <span class="ach-xp-pill">+${def.xp} XP ${isUnlocked ? '• CONCLUÍDA' : ''}</span>
+            </div>
+          </div>
+          <div class="ach-desc">${def.desc}</div>
+          ${def.max > 1 ? `
+            <div class="ach-prog-row">
+              <div class="ach-prog-bar"><div class="ach-prog-fill" style="width:${pct}%"></div></div>
+              <span class="ach-prog-text">${prog}/${def.max}</span>
+            </div>
+          ` : ''}
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openQuizModal(levelIdx) {
+      const q = QUIZ_QUESTIONS[levelIdx];
+      const meta = LEVELS_META[levelIdx];
+
+      document.getElementById('quiz-badge').textContent = `Fase ${meta.id}/20 Concluída • Desafio de Lógica`;
+      document.getElementById('quiz-topic').textContent = q.topic;
+      document.getElementById('quiz-question').textContent = q.question;
+
+      const optionsBox = document.getElementById('quiz-options');
+      const feedbackBox = document.getElementById('quiz-feedback');
+      const hintBox = document.getElementById('quiz-hint-box');
+      const xpSummary = document.getElementById('quiz-xp-summary');
+      const btnHint = document.getElementById('btn-quiz-hint');
+      const btnRetry = document.getElementById('btn-quiz-retry');
+      const btnNext = document.getElementById('btn-quiz-next');
+
+      feedbackBox.classList.add('hidden');
+      hintBox.classList.add('hidden');
+      xpSummary.classList.add('hidden');
+      btnHint.classList.remove('hidden');
+      btnRetry.classList.add('hidden');
+      btnNext.classList.add('hidden');
+      optionsBox.innerHTML = '';
+
+      btnHint.onclick = () => {
+        hintBox.innerHTML = `<strong>💡 Dica:</strong> ${q.hint}`;
+        hintBox.classList.remove('hidden');
+        btnHint.classList.add('hidden');
+      };
+
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.innerHTML = `<span class="opt-letter">${letters[optIdx]}</span><span>${optText}</span>`;
+        btn.addEventListener('click', () => handleQuizAnswer(optIdx, btn, q, meta));
+        optionsBox.appendChild(btn);
+      });
+
+      document.getElementById('screen-quiz').classList.remove('hidden');
+    }
+
+    function handleQuizAnswer(selectedIdx, btnEl, q, meta) {
+      const allBtns = document.querySelectorAll('#quiz-options .quiz-option');
+      allBtns.forEach(b => b.disabled = true);
+
+      const feedbackBox = document.getElementById('quiz-feedback');
+      const btnHint = document.getElementById('btn-quiz-hint');
+      const btnRetry = document.getElementById('btn-quiz-retry');
+      const btnNext = document.getElementById('btn-quiz-next');
+      const xpSummary = document.getElementById('quiz-xp-summary');
+
+      if (selectedIdx === q.answer) {
+        btnEl.classList.add('correct');
+        btnHint.classList.add('hidden');
+        audio.playSFX('correct');
+
+        // Calcular XP da fase + bônus do quiz
+        const stageXp = 60 + meta.id * 15;
+        const quizXp = !quizMissedThisLevel ? 50 : 20;
+        const totalGained = stageXp + quizXp;
+
+        feedbackBox.className = 'quiz-feedback success';
+        feedbackBox.innerHTML = `
+          <strong>✅ Resposta Correta! (+${stageXp} XP Fase + ${quizXp} XP Quiz = +${totalGained} XP)</strong><br>
+          ${q.explanation}
+        `;
+        feedbackBox.classList.remove('hidden');
+
+        // Atualizar estatísticas de quiz
+        if (!quizMissedThisLevel) {
+          playerProfile.stats.quizzesFirstTry++;
+          playerProfile.stats.currentQuizStreak++;
+          if (playerProfile.stats.currentQuizStreak > playerProfile.stats.maxQuizStreak) {
+            playerProfile.stats.maxQuizStreak = playerProfile.stats.currentQuizStreak;
+          }
+          unlockAchievement('logic_mind');
+        } else {
+          playerProfile.stats.currentQuizStreak = 0;
+        }
+
+        // Salvar progresso da fase
+        if (!stageProgress.completed.includes(meta.id)) stageProgress.completed.push(meta.id);
+        stageProgress.bestPercent[meta.id] = 100;
+        if (meta.id < 20 && stageProgress.unlockedUpTo < meta.id + 1) {
+          stageProgress.unlockedUpTo = meta.id + 1;
+        }
+
+        // Conceder XP e checar conquistas de fase
+        awardXP(totalGained, `Fase ${meta.id} + Quiz`);
+        if (meta.id === 1) unlockAchievement('first_compile');
+        if (meta.id === 10) unlockAchievement('halfway');
+        if (meta.id >= 15) unlockAchievement('high_speed');
+        checkStatAchievements();
+        persistSave();
+
+        updateAllProfileUI();
+        xpSummary.classList.remove('hidden');
+
+        btnNext.textContent = meta.id === 20 ? '🏆 Ver Resultado Final' : `Ir para Fase ${meta.id + 1} →`;
+        btnNext.classList.remove('hidden');
+      } else {
+        quizMissedThisLevel = true;
+        playerProfile.stats.currentQuizStreak = 0;
+        persistSave();
+
+        btnEl.classList.add('wrong');
+        audio.playSFX('wrong');
+        feedbackBox.className = 'quiz-feedback error';
+        feedbackBox.innerHTML = `<strong>❌ Quase lá!</strong><br><strong>Dica:</strong> ${q.hint}`;
+        feedbackBox.classList.remove('hidden');
+        btnRetry.classList.remove('hidden');
+      }
+    }
+
+    function showVictoryScreen() {
+      hideAllScreens();
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('stat-first-try').textContent = `${playerProfile.stats.quizzesFirstTry}`;
+      document.getElementById('stat-total-attempts').textContent = playerProfile.stats.totalAttempts;
+      document.getElementById('screen-victory').classList.remove('hidden');
+      gameState = 'VICTORY';
+    }
+
+    /* =========================================================================
+       7. EVENTOS DE CONTROLE E BOTÕES
+       ========================================================================= */
+    function onJumpDown(e) {
+      if (gameState !== 'PLAYING') return;
+      if (e && e.target && e.target.closest('button, input')) return;
+      if (!isJumpHeld) jumpJustPressed = true;
+      isJumpHeld = true;
+    }
+
+    function onJumpUp() {
+      isJumpHeld = false;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) {
+        e.preventDefault();
+        onJumpDown();
+      } else if ((e.code === 'Escape' || e.code === 'KeyP') && gameState === 'PLAYING') {
+        pauseGame();
+      } else if ((e.code === 'Escape' || e.code === 'KeyP') && gameState === 'PAUSED') {
+        resumeGame();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) onJumpUp();
+    });
+
+    window.addEventListener('mousedown', (e) => { if (e.button === 0) onJumpDown(e); });
+    window.addEventListener('mouseup', onJumpUp);
+    window.addEventListener('touchstart', (e) => onJumpDown(e), { passive: true });
+    window.addEventListener('touchend', onJumpUp);
+
+    function pauseGame() {
+      if (gameState !== 'PLAYING') return;
+      gameState = 'PAUSED';
+      audio.stopMusic();
+      document.getElementById('screen-pause').classList.remove('hidden');
+    }
+
+    function resumeGame() {
+      if (gameState !== 'PAUSED') return;
+      document.getElementById('screen-pause').classList.add('hidden');
+      gameState = 'PLAYING';
+      audio.startMusic(currentLevelData.meta.bpm, currentLevelData.meta.themeIdx);
+    }
+
+    // Bindings de UI
+    document.getElementById('btn-play').addEventListener('click', () => {
+      const nextIdx = Math.min(19, Math.max(0, stageProgress.unlockedUpTo - 1));
+      startLevel(nextIdx, true);
+    });
+
+    document.getElementById('btn-select-levels').addEventListener('click', () => {
+      hideAllScreens();
+      renderLevelsGrid();
+      document.getElementById('screen-levels').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-levels-back').addEventListener('click', () => {
+      hideAllScreens();
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('screen-menu').classList.remove('hidden');
+      gameState = 'MENU';
+      audio.stopMusic();
+      updateAllProfileUI();
+    });
+
+    document.getElementById('btn-unlock-all').addEventListener('click', () => {
+      stageProgress.freeMode = !stageProgress.freeMode;
+      persistSave();
+      renderLevelsGrid();
+    });
+
+    // Conquistas
+    function openAchievements(fromScreenId) {
+      previousScreenBeforeModal = fromScreenId;
+      hideAllScreens();
+      renderAchievementsModal();
+      document.getElementById('screen-achievements').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-open-achievements').addEventListener('click', () => openAchievements('screen-menu'));
+    document.getElementById('btn-levels-achievements').addEventListener('click', () => openAchievements('screen-levels'));
+    document.getElementById('btn-ach-back').addEventListener('click', () => {
+      hideAllScreens();
+      if (previousScreenBeforeModal === 'screen-levels') renderLevelsGrid();
+      document.getElementById(previousScreenBeforeModal).classList.remove('hidden');
+      updateAllProfileUI();
+    });
+
+    // Recomeçar Todas as Fases (preservando Nível, XP e Conquistas)
+    function openConfirmReset(fromScreenId) {
+      previousScreenBeforeModal = fromScreenId;
+      hideAllScreens();
+      document.getElementById('screen-confirm-reset').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-menu-reset-stages').addEventListener('click', () => openConfirmReset('screen-menu'));
+    document.getElementById('btn-levels-reset-stages').addEventListener('click', () => openConfirmReset('screen-levels'));
+
+    document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+      hideAllScreens();
+      document.getElementById(previousScreenBeforeModal).classList.remove('hidden');
+    });
+
+    document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+      // Zera apenas o progresso das fases
+      stageProgress = {
+        unlockedUpTo: 1,
+        completed: [],
+        bestPercent: {},
+        freeMode: false
+      };
+      // Incrementa contador de ciclos no perfil permanente e libera conquista
+      playerProfile.stats.cyclesRestarted++;
+      persistSave();
+      unlockAchievement('new_cycle');
+      checkStatAchievements();
+      updateAllProfileUI();
+
+      hideAllScreens();
+      if (previousScreenBeforeModal === 'screen-levels') renderLevelsGrid();
+      document.getElementById(previousScreenBeforeModal).classList.remove('hidden');
+    });
+
+    document.getElementById('btn-pause').addEventListener('click', pauseGame);
+    document.getElementById('btn-resume').addEventListener('click', resumeGame);
+    document.getElementById('btn-restart').addEventListener('click', () => startLevel(currentLevelIdx, false));
+
+    document.getElementById('btn-pause-levels').addEventListener('click', () => {
+      hideAllScreens();
+      document.getElementById('hud').classList.add('hidden');
+      audio.stopMusic();
+      gameState = 'MENU';
+      renderLevelsGrid();
+      document.getElementById('screen-levels').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-pause-menu').addEventListener('click', () => {
+      hideAllScreens();
+      document.getElementById('hud').classList.add('hidden');
+      audio.stopMusic();
+      gameState = 'MENU';
+      updateAllProfileUI();
+      document.getElementById('screen-menu').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-quiz-retry').addEventListener('click', () => {
+      openQuizModal(currentLevelIdx);
+    });
+
+    document.getElementById('btn-quiz-next').addEventListener('click', () => {
+      if (currentLevelIdx < 19) {
+        startLevel(currentLevelIdx + 1, true);
+      } else {
+        showVictoryScreen();
+      }
+    });
+
+    document.getElementById('btn-play-again').addEventListener('click', () => startLevel(0, true));
+    document.getElementById('btn-victory-levels').addEventListener('click', () => {
+      hideAllScreens();
+      renderLevelsGrid();
+      document.getElementById('screen-levels').classList.remove('hidden');
+    });
+
+    function syncVolumeUI(val) {
+      document.getElementById('volume-slider').value = val;
+      document.getElementById('menu-volume-slider').value = val;
+    }
+
+    function syncMuteUI(muted) {
+      const icon = muted ? '🔇' : '🔊';
+      document.getElementById('btn-mute').textContent = icon;
+      document.getElementById('btn-menu-mute').textContent = icon;
+    }
+
+    document.getElementById('btn-mute').addEventListener('click', () => syncMuteUI(audio.toggleMute()));
+    document.getElementById('btn-menu-mute').addEventListener('click', () => syncMuteUI(audio.toggleMute()));
+
+    document.getElementById('volume-slider').addEventListener('input', (e) => {
+      audio.setVolume(Number(e.target.value) / 100);
+      syncVolumeUI(e.target.value);
+    });
+    document.getElementById('menu-volume-slider').addEventListener('input', (e) => {
+      audio.setVolume(Number(e.target.value) / 100);
+      syncVolumeUI(e.target.value);
+    });
+
+    // Inicialização ao carregar a página
+    window.onload = function () {
+      initThree();
+      updateAllProfileUI();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
